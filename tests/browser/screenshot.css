@@ -1,0 +1,3 @@
+/* Only cartographic image pixels are hidden. Pins, lines and controls remain. */
+.leaflet-container { background: #e7eae0 !important; }
+.leaflet-tile-pane { visibility: hidden !important; }

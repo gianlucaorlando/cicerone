@@ -21,3 +21,23 @@
 @media(max-width:1100px) and (min-width:801px){.workspace{--guide-width:365px}.explore-pane{padding:18px}.intro h1{font-size:30px}.location-caption{max-width:180px}.quick-prompts button{font-size:12px}.concierge-head{gap:8px}.concierge h2{font-size:14px}.assistant-label{font-size:9px}.travel-mode button{padding:9px;font-size:12px}.map-legend{gap:10px}}
 @media(max-width:800px){.map-pane,.workspace.show-map .map-pane{display:block}.explore-pane{top:30dvh;bottom:0;left:0;width:100%;padding:23px 22px 88px;border-radius:22px 22px 0 0;border:0;border-top:1px solid #e5e8df;background:#fcfcfa;box-shadow:0 -6px 30px #25331e21}.explore-pane:before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:#d8ded1;margin:-12px auto 18px}.workspace.show-map .explore-pane{display:none}.destination-row{margin-bottom:18px}.intro h1{font-size:32px}.concierge{padding:16px}.assistant-greeting{font-size:15px}.quick-prompts button{font-size:13px}.section-heading h2{font-size:21px}.card-image,.featured .card-image{width:110px;min-height:130px}.card-body h3,.featured .card-body h3{font-size:16px}.card-body p{font-size:14px}.card-meta{font-size:12px}.travel-mode button{font-size:14px}.map-label,.workspace.show-map .map-label{top:16px;left:16px;max-width:calc(100% - 90px)}.map-buttons{top:16px;right:16px}.map-legend,.workspace.show-map .map-legend{left:16px;bottom:auto;top:72px;gap:12px;font-size:11px}.map-route-card,.workspace.show-map .map-route-card{left:16px;right:16px;bottom:264px;max-width:none;padding:12px}.mobile-map-dock{display:block;position:absolute;bottom:18px;left:16px;right:16px;z-index:550;background:#fff;border:1px solid #e5e8df;border-radius:17px;padding:16px;box-shadow:0 8px 30px #25331e20}.dock-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}.dock-heading strong{display:block;font-size:15px;line-height:1.4}.dock-heading small{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}.dock-itineraries{display:flex;gap:7px;margin:0 0 14px;overflow:auto;scrollbar-width:none}.dock-itineraries button{display:flex;align-items:center;gap:6px;background:#f4f5f0;border-radius:8px;padding:9px;font-size:12px;white-space:nowrap;color:#53634b}.dock-itineraries button svg{color:var(--orange)}.mobile-map-toggle{right:16px;bottom:16px;font-size:13px;padding:12px 15px}.workspace.show-map~.mobile-map-toggle{bottom:250px}.toast{bottom:85px}.route-actions .primary,.route-actions .secondary{flex:1;white-space:nowrap}.map-pane .leaflet-control-attribution{font-size:8px!important}.workspace:not(.show-map) .map-legend,.workspace:not(.show-map) .map-route-card{display:none}}
 @media(max-width:420px){.explore-pane{padding-left:18px;padding-right:18px}.card-image,.featured .card-image{width:98px}.intro h1{font-size:30px}.location-caption{font-size:11px;max-width:170px}.travel-mode button{padding:9px 11px}.dock-itineraries{gap:5px}.dock-itineraries button{font-size:11px;padding:9px 7px}.dock-heading strong{font-size:14px}}
+
+/* Text and action colors meet AA contrast on the light map panels. */
+:root{--muted:#636c60;--orange-text:#b34416;--action:#b8461b}
+.main-nav button,.eyebrow,.intro>p,.travel-mode button,.suggestion-count,.filters button,.card-body p,.card-meta,.pane-footer,.route-stats span,.stop-row small,.route-note{color:var(--muted)}
+.main-nav button.active,.travel-mode button.active{color:var(--ink)}
+.filters button.active{color:#fff}
+.concierge-head div>span,.questionnaire>p{color:#735b49}
+.assistant-label{color:#924519}
+.quick-prompts .personalize-button,.text-button,.saved-list small{color:var(--orange-text)}
+.primary{background:var(--action);border-color:var(--action)}
+.chat-input button,.chat-bubble.user{background:var(--action)}
+.chat-input input::placeholder{color:var(--muted)}
+.place-category.culture{color:var(--orange-text)}
+.place-category.food{color:#805c24}
+.stop-number.culture{background:#b8461b}
+.stop-number.food{background:#805c24}
+.pin-number{color:#273226}
+.modal{margin:auto}
+@media(max-width:800px){.workspace.show-map:has(.map-route-card)~.mobile-map-toggle{bottom:185px}}
+@media(prefers-reduced-motion:reduce){button,.itinerary-card{transition:none}.spin{animation:none}}

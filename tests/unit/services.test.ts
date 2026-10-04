@@ -1,0 +1,154 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({ headers: new Headers() }));
+vi.mock('next/headers', () => ({ headers: async () => state.headers }));
+import { env } from './cloudflare';
+import { GET as city } from '../../app/api/city/route';
+import { POST as walking } from '../../app/api/route/route';
+import { GET as reviews } from '../../app/api/reviews/route';
+import { POST as chat } from '../../app/api/chat/route';
+import { itineraries, places, romeCenter } from '../../app/data';
+
+const request = (path: string, body: unknown) => new Request(`http://localhost${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const chatInput = { messages: [{ role: 'user', content: 'Una passeggiata breve' }], city: 'Roma', places, prefs: { duration: 120, interest: 'culture', pace: 'slow', budget: 'low' }, date: null, origin: romeCenter };
+const json = (body: unknown) => Response.json(body);
+beforeEach(() => {
+  for (const key of Object.keys(env)) delete env[key];
+  state.headers = new Headers();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('città e luoghi', () => {
+  it.each(['Roma', 'rome', ' ROMA '])('usa il catalogo curato per %s senza richieste esterne', async q => {
+    const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    const response = await city(new Request(`http://localhost/api/city?q=${encodeURIComponent(q)}`));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ city: 'Roma', places, itineraries });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('mantiene la posizione quando si trova nei dintorni di Roma', async () => {
+    const response = await city(new Request('http://localhost/api/city?lat=41.9&lng=12.49'));
+    expect(await response.json()).toMatchObject({ city: 'Roma', center: [41.9, 12.49] });
+  });
+  it('chiede un nome e segnala una città non trovata', async () => {
+    expect((await city(new Request('http://localhost/api/city'))).status).toBe(400);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ features: [] })));
+    expect((await city(new Request('http://localhost/api/city?q=Inesistente'))).status).toBe(404);
+  });
+  it('genera categorie, elimina duplicati e scarta coordinate mancanti', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(json({ features: [{ geometry: { coordinates: [11.25, 43.77] }, properties: { name: 'Firenze' } }] })).mockResolvedValueOnce(json({ elements: [
+      { type: 'node', id: 1, lat: 43.771, lon: 11.25, tags: { name: 'Museo', tourism: 'museum' } },
+      { type: 'way', id: 2, center: { lat: 43.772, lon: 11.25 }, tags: { name: 'Forno', amenity: 'restaurant', cuisine: 'pizza;italian' } },
+      { type: 'node', id: 3, lat: 43.773, lon: 11.25, tags: { name: 'Giardino', leisure: 'park' } },
+      { type: 'node', id: 4, lat: 43.774, lon: 11.25, tags: { name: 'Museo', tourism: 'museum' } },
+      { type: 'node', id: 5, tags: { name: 'Senza coordinate' } },
+    ] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await city(new Request('http://localhost/api/city?q=Firenze'));
+    const data = await response.json() as { center: number[]; places: unknown[]; itineraries: { category: string }[] };
+    expect(response.status).toBe(200);
+    expect(data.center).toEqual([43.77, 11.25]);
+    expect(data.places).toHaveLength(3);
+    expect(data.itineraries.map((r: { category: string }) => r.category)).toEqual(['culture', 'food', 'walk']);
+    expect(fetch.mock.calls[0][0]).toContain('lang=default');
+    expect(fetch.mock.calls[1][1].method).toBe('POST');
+  });
+  it('gestisce un guasto del servizio senza inventare luoghi', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    const response = await city(new Request('http://localhost/api/city?q=Firenze'));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toHaveProperty('error');
+  });
+});
+
+describe('percorso pedonale', () => {
+  it('inverte latitudine/longitudine solo al confine con OSRM', async () => {
+    const fetch = vi.fn().mockResolvedValue(json({ code: 'Ok', routes: [{ geometry: { coordinates: [[12.48, 41.89], [12.49, 41.9]] }, distance: 1400, duration: 900 }] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await walking(request('/api/route', { coordinates: [[41.89, 12.48], [41.9, 12.49]] }));
+    expect(fetch.mock.calls[0][0]).toContain('12.48,41.89;12.49,41.9');
+    expect(await response.json()).toEqual({ coordinates: [[41.89, 12.48], [41.9, 12.49]], distance: 1400, duration: 900 });
+  });
+  it('non chiama OSRM con coordinate non valide', async () => {
+    const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect((await walking(request('/api/route', { coordinates: [[91, 12], [41, 12]] }))).status).toBe(503);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('restituisce un errore esplicito se non esiste un percorso', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ code: 'NoRoute', routes: [] })));
+    expect((await walking(request('/api/route', { coordinates: [[41, 12], [42, 12]] }))).status).toBe(503);
+  });
+});
+
+describe('recensioni Tripadvisor', () => {
+  it('senza chiave indica che le recensioni non sono disponibili', async () => {
+    const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect(await (await reviews(new Request('http://localhost/api/reviews?name=Colosseo'))).json()).toEqual({ available: false, reviews: [] });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('scarta un omonimo distante e usa il risultato vicino', async () => {
+    env.TRIPADVISOR_API_KEY = 'test-only-not-a-real-key';
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json({ data: [{ location_id: 'wrong' }, { location_id: 'right' }] }))
+      .mockResolvedValueOnce(json({ latitude: '45', longitude: '9' }))
+      .mockResolvedValueOnce(json({ latitude: '41.89021', longitude: '12.49223', rating: '4.5', num_reviews: '10', web_url: 'https://www.tripadvisor.it/test' }))
+      .mockResolvedValueOnce(json({ data: [{ id: 'review-1', title: 'Da vedere' }] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await reviews(new Request('http://localhost/api/reviews?name=Colosseo&lat=41.89021&lng=12.49223'));
+    expect(await response.json()).toMatchObject({ available: true, rating: '4.5', reviews: [{ id: 'review-1' }] });
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(fetch.mock.calls[3][0]).toContain('/right/reviews');
+  });
+  it('un guasto non produce valutazioni inventate', async () => {
+    env.TRIPADVISOR_API_KEY = 'test-only-not-a-real-key';
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(await (await reviews(new Request('http://localhost/api/reviews?name=Colosseo&lat=41.89&lng=12.49'))).json()).toEqual({ available: false, reviews: [] });
+  });
+});
+
+describe('assistente AI con provider simulato', () => {
+  function authenticated(count = 1) {
+    env.OPENAI_API_KEY = 'test-only-not-a-real-key';
+    state.headers = new Headers({ 'oai-authenticated-user-id': 'unit-user', 'oai-authenticated-user-email': 'unit@example.test' });
+    const first = vi.fn().mockResolvedValue({ count });
+    const bind = vi.fn().mockReturnValue({ first });
+    env.DB = { prepare: vi.fn().mockReturnValue({ bind }) };
+    return { first, bind };
+  }
+  it('senza configurazione propone la modalità guidata', async () => {
+    const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect((await chat(request('/api/chat', chatInput))).status).toBe(503);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('richiede l’accesso prima di usare il provider', async () => {
+    env.OPENAI_API_KEY = 'test-only-not-a-real-key';
+    const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect((await chat(request('/api/chat', chatInput))).status).toBe(401);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('rifiuta contenuti troppo lunghi e richieste cross-origin', async () => {
+    authenticated(); const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect((await chat(request('/api/chat', { ...chatInput, messages: [{ role: 'user', content: 'x'.repeat(5001) }] }))).status).toBe(400);
+    expect((await chat(new Request('http://localhost/api/chat', { method: 'POST', headers: { origin: 'https://evil.test' } }))).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('blocca il 41° messaggio senza chiamate a pagamento', async () => {
+    authenticated(41); const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+    expect((await chat(request('/api/chat', chatInput))).status).toBe(429);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('accetta solo ID presenti nel catalogo e usa output strutturato', async () => {
+    const { bind } = authenticated();
+    const fetch = vi.fn().mockResolvedValue(json({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ message: 'Ecco una passeggiata.', placeIds: ['pantheon', 'inventato', 'navona'] }) }] }] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await chat(request('/api/chat', chatInput));
+    expect(await response.json()).toEqual({ message: 'Ecco una passeggiata.', placeIds: ['pantheon', 'navona'] });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.store).toBe(false);
+    expect(body.text.format).toMatchObject({ type: 'json_schema', strict: true });
+    expect(bind.mock.calls[0][0]).toMatch(/^unit-user:\d{4}-\d{2}-\d{2}$/);
+  });
+  it('gestisce una risposta del provider malformata', async () => {
+    authenticated(); vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ output: [] })));
+    expect((await chat(request('/api/chat', chatInput))).status).toBe(503);
+  });
+});

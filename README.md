@@ -36,6 +36,10 @@ Non ripetere migrazioni già applicate. Riavviare completamente il server di svi
 
 ## Verifiche effettuate
 
+È disponibile una [suite automatizzata](tests/README.md) per codice, API D1,
+flussi desktop/tablet/mobile, accessibilità e regressioni grafiche. Avvio:
+`npx playwright install chromium`, poi `npm test`. Report: `npm run test:report`.
+
 TypeScript, build Worker, schermata mobile 390×844, questionario iniziale, ricerca reale Firenze, tracciato a piedi, API di accesso, creazione/aggiornamento/lettura/eliminazione itinerari, date, profilo e gestione chiavi mancanti. La chiamata AI e le recensioni reali richiedono credenziali e non sono state eseguite.
 
 Le durate e i budget sono stime. Le distanze delle schede sono in linea d'aria; Google Maps calcola il tragitto effettivo. Roma usa un catalogo curato, altre città usano punti OpenStreetMap. Orari, aperture, prenotazioni, accessibilità e allergeni devono essere verificati presso i luoghi.
