@@ -24,10 +24,10 @@ const glyphs = {
 type Props = {
   center: [number, number]; origin: [number, number] | null; places: Place[]; route: Itinerary | null;
   onPlace: (place: Place) => void; onLocate: () => void; panelOpen: boolean;
-  onViewportChange: (bounds: MapBounds, userInteraction: boolean) => void; searching: boolean;
+  onViewportChange: (bounds: MapBounds, userInteraction: boolean) => void; searching: boolean; overview: boolean;
 };
 
-export default function CityMap({ center, origin, places, route, onPlace, onLocate, panelOpen, onViewportChange, searching }: Props) {
+export default function CityMap({ center, origin, places, route, onPlace, onLocate, panelOpen, onViewportChange, searching, overview }: Props) {
   const element = useRef<HTMLDivElement>(null), map = useRef<any>(null), markers = useRef<any>(null), lines = useRef<any>(null);
   const placeCallback = useRef(onPlace), viewportCallback = useRef(onViewportChange), manualMovement = useRef(false);
   placeCallback.current = onPlace; viewportCallback.current = onViewportChange;
@@ -120,7 +120,7 @@ export default function CityMap({ center, origin, places, route, onPlace, onLoca
   return <section className="map-pane" aria-label="Mappa interattiva delle tappe">
     <div ref={element} className="map-canvas" />
     {error && <div className="map-error"><MapPin /><p>La mappa non è raggiungibile.</p><button onClick={() => window.location.reload()}>Riprova</button></div>}
-    <div className="map-label" aria-live="polite" aria-busy={searching && !route}><MapPin size={16} /><span>{route ? 'Il tuo itinerario' : `${places.length} ${places.length === 1 ? 'luogo' : 'luoghi'} in questa zona`}</span></div>
+    <div className="map-label" aria-live="polite" aria-busy={searching && !route}><MapPin size={16} /><span>{route ? 'Il tuo itinerario' : `${places.length} ${places.length === 1 ? 'luogo' : 'luoghi'} ${overview ? 'in evidenza' : 'in questa zona'}`}</span></div>
     <div className="map-buttons"><button aria-label="Ingrandisci mappa" onClick={() => zoom(1)}><Plus size={21} /></button><button aria-label="Riduci mappa" onClick={() => zoom(-1)}><Minus size={21} /></button><button aria-label="Usa la mia posizione" onClick={onLocate}><Crosshair size={21} /></button></div>
     <div className="map-legend"><span><i className="culture" /> Cultura</span><span><i className="food" /> Sapori</span><span><i className="walk" /> Passeggiate</span></div>
     {route && <div className="map-route-card"><span className="route-card-icon"><Layers size={22} /></span><div><strong>{route.title}</strong><small>{route.places.length} tappe · {routed ? 'Percorso pedonale' : 'Collegamento indicativo tra tappe'}</small></div><span className="route-count">{route.places.length}</span></div>}

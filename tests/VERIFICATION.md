@@ -6,17 +6,17 @@ degli screenshot disabilitato.
 | Verifica | Esito |
 | --- | --- |
 | TypeScript, applicazione e suite | Passato |
-| Vitest: 5 file, 83 casi | 83 superati |
+| Vitest: 5 file, 85 casi | 85 superati |
 | Flussi e accessibilità: 16 casi × 3 dimensioni | 48 superati |
 | API Worker e D1 temporaneo | 7 superati |
-| Risultati sulla mappa: 7 casi × 3 dimensioni | 21 superati |
+| Risultati sulla mappa: 8 casi × 3 dimensioni | 24 superati |
 | Confronti grafici: 7 schermate × 3 dimensioni | 21 superati |
 | Interazioni complete: 6 storie × 3 dimensioni | 18 superati |
-| Totale casi automatizzati | **198 superati, 0 falliti, 0 saltati** |
+| Totale casi automatizzati | **203 superati, 0 falliti, 0 saltati** |
 
 Ambiente: macOS arm64, Node 24.19.0, Vitest 5.0.3, Playwright 1.63.0,
-Chromium 153.0.8010.12. Il gruppo browser/API ha richiesto circa 2,8 minuti,
-con 115 casi passati e nessun caso instabile.
+Chromium 153.0.8010.12. Il gruppo browser/API ha richiesto circa 1,3 minuti,
+con 118 casi passati e nessun caso instabile.
 I nuovi screenshot e tutti i riferimenti modificati sono stati controllati
 visivamente prima del confronto finale; sono presenti 21 riferimenti approvati.
 La pulizia dello stato D1 temporaneo è stata verificata al termine.
@@ -31,10 +31,14 @@ anche per le simulazioni riuscite.
 
 La ricerca per area è verificata con filtri, trascinamento, pulsanti di zoom,
 doppio clic, tastiera e rotella, risposte ricevute fuori ordine e guasti del
-provider. Il confronto grafico include la lista con 15 risultati simulati dopo
-l’allargamento. La prova manuale nell’anteprima locale ha confermato pin, lista
-e conteggio sincronizzati, con 65 luoghi effettivi dopo una risposta del servizio
-OpenStreetMap. È stato verificato anche il fallback durante un errore temporaneo.
+provider. Il confronto grafico include la vista d’insieme con 8 risultati in evidenza
+su 15 luoghi simulati, dopo la conclusione della ricerca. Con le animazioni
+attive, il pulsante − passa da 12 a 8, 4, 2 e 1 pin; il pulsante + ripristina
+progressivamente i dettagli. Pin, lista e conteggio restano sincronizzati.
+La prova manuale nell’anteprima locale ha mostrato 4 luoghi in evidenza su
+132 disponibili dopo una risposta effettiva di OpenStreetMap, con apertura
+del dettaglio di un luogo nuovo. È stato verificato anche il fallback durante
+un errore temporaneo: la riduzione della densità funziona sui luoghi già noti.
 
 Problemi rilevati e corretti:
 

@@ -1,6 +1,6 @@
 # Suite di test Cicerone
 
-[Esito dell’ultima verifica completa](VERIFICATION.md): 198 casi superati.
+[Esito dell’ultima verifica completa](VERIFICATION.md): 203 casi superati.
 
 ## Esecuzione
 
@@ -61,11 +61,13 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 - **Grafica:** ingresso, questionario, percorso, dettaglio tappa, profilo e
   percorsi salvati, più la lista dei risultati dopo l’allargamento della mappa,
   ciascuno a **1366×900**, **820×1180** e **390×844**.
-- **Risultati sulla mappa:** sette casi per dimensione verificano riduzione e
+- **Risultati sulla mappa:** otto casi per dimensione verificano riduzione e
   aumento dei risultati, nuovi luoghi nella vista allargata, doppio clic,
   tastiera, rotella, trascinamento fuori zona, filtri, apertura dei dettagli,
   riprova dopo un guasto, conservazione dei luoghi noti, risposta vecchia
-  scartata e itinerario selezionato integro durante lo zoom.
+  scartata e itinerario selezionato integro durante lo zoom. Il pulsante − è
+  verificato anche con animazioni attive: 12 → 8 → 4 → 2 → 1 luoghi, ritorno
+  con + e risposta del provider ricevuta nella vista d’insieme.
 - **Interazioni complete:** visita senza login, viaggio gastronomico pianificato,
   passeggiata dalla propria posizione con conversazione AI, ricerca di Firenze,
   recupero dai guasti e due account indipendenti. Ogni storia attraversa più

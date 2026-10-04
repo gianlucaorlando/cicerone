@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { places } from '../../app/data';
-import { inMapBounds, mapPlaces, mergePlaces, type MapBounds } from '../../app/map-results';
+import { inMapBounds, mapPlaces, overviewPlaces, mergePlaces, type MapBounds } from '../../app/map-results';
 import { GET } from '../../app/api/places/route';
 
 const bounds: MapBounds = { south: 41.89, west: 12.47, north: 41.9, east: 12.49, zoom: 16 };
@@ -36,6 +36,26 @@ describe('risultati nell’area della mappa', () => {
       { ...pantheon, description: 'Altro duplicato per ID' },
     ]);
     expect(found).toEqual([pantheon, { ...pantheon, id: 'far', lat: 45 }]);
+  });
+  it('riduce progressivamente la densità allontanandosi e restituisce i dettagli riavvicinandosi', () => {
+    const original = structuredClone(places);
+    const counts = [14, 13, 12, 11, 10, 3].map(zoom => overviewPlaces(places, { ...bounds, zoom }).length);
+    expect(counts).toEqual([12, 6, 3, 2, 1, 1]);
+    expect(overviewPlaces(places, bounds)).toEqual(places);
+    expect(overviewPlaces(places, null)).toEqual(places);
+    expect(places).toEqual(original);
+  });
+  it('distribuisce la panoramica tra luoghi distanti e interessi diversi senza creare pin fittizi', () => {
+    const result = overviewPlaces(places, { ...bounds, zoom: 12 });
+    expect(new Set(result.map(place => place.kind))).toEqual(new Set(['culture', 'food', 'walk']));
+    expect(result[0]).toBe(places[0]);
+    expect(result.every(place => places.includes(place))).toBe(true);
+    expect(overviewPlaces([], { ...bounds, zoom: 8 })).toEqual([]);
+    expect(overviewPlaces([places[0]], { ...bounds, zoom: 8 })).toEqual([places[0]]);
+    const food = places.filter(place => place.kind === 'food');
+    expect(overviewPlaces(food, { ...bounds, zoom: 13 })).toHaveLength(2);
+    expect(overviewPlaces(food, { ...bounds, zoom: 12 })).toHaveLength(1);
+    expect(overviewPlaces(food, { ...bounds, zoom: 14 })).toEqual(food);
   });
 });
 

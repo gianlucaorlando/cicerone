@@ -25,7 +25,13 @@ Configurare le chiavi come segreti runtime tramite Sites. Non inserirle nel codi
 ## Risultati sulla mappa
 
 Zoom e spostamenti aggiornano pin, conteggio, lista dei luoghi e proposte di
-itinerari nell’area inquadrata, rispettando il filtro per interesse. Dopo 400 ms
+itinerari nell’area inquadrata, rispettando il filtro per interesse. Il pulsante
+− riduce anche la densità, proporzionalmente al numero di luoghi disponibili,
+anche con un filtro per interesse. La vista d’insieme mostra al massimo 8, 4, 2 e 1 luoghi
+ai livelli 13, 12, 11 e 10 o inferiori, privilegiando la distribuzione geografica
+e interessi diversi. Da livello 14 vengono mostrati tutti i luoghi disponibili
+nell’area. Pin, conteggio e lista usano la stessa selezione; i luoghi nascosti
+restano disponibili riavvicinandosi. Dopo 400 ms
 senza nuovi movimenti, `/api/places?bbox=sud,ovest,nord,est` cerca altri luoghi
 su OpenStreetMap tramite Overpass. Le richieste precedenti vengono annullate e
 le risposte superate non possono sostituire la vista attuale.
