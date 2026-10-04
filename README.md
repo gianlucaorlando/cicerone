@@ -22,6 +22,24 @@ I profili e i percorsi sono salvati in D1; il login usa Sign in with ChatGPT. Og
 
 Configurare le chiavi come segreti runtime tramite Sites. Non inserirle nel codice client, nel repository o nella chat. `.env.example` elenca i nomi previsti; `.env` è ignorato.
 
+## Risultati sulla mappa
+
+Zoom e spostamenti aggiornano pin, conteggio, lista dei luoghi e proposte di
+itinerari nell’area inquadrata, rispettando il filtro per interesse. Dopo 400 ms
+senza nuovi movimenti, `/api/places?bbox=sud,ovest,nord,est` cerca altri luoghi
+su OpenStreetMap tramite Overpass. Le richieste precedenti vengono annullate e
+le risposte superate non possono sostituire la vista attuale.
+
+Il server valida e limita l’area, restituisce fino a 120 luoghi del provider e
+mantiene i dettagli curati di Roma per i duplicati vicini. Il browser conserva
+fino a 500 luoghi scoperti durante l’esplorazione. Se la ricerca fallisce,
+rimangono disponibili i luoghi già noti e una riprova; per viste molto ampie
+viene suggerito di avvicinare la mappa. Questa ricerca non richiede una chiave.
+Un itinerario selezionato conserva le proprie tappe e la partenza durante lo
+zoom. Aprire o chiudere la guida conserva l’inquadratura quando si esplora.
+
+Documentazione del provider: [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API).
+
 ## Dati e migrazioni
 
 `.openai/hosting.json` dichiara il binding logico `DB`. Lo schema è in `db/schema.ts`; migrazioni in `drizzle/`. Generare nuove migrazioni con `npm run db:generate`. Le migrazioni di produzione vengono applicate da Sites durante la pubblicazione.

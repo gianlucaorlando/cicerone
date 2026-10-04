@@ -16,6 +16,12 @@ test('le API protette rifiutano richieste anonime', async ({ request }) => {
   expect((await request.post('/api/profile', { data: { name: 'Test', interest: 'food' } })).status()).toBe(401);
 });
 
+test('la ricerca per area rifiuta bounding box non valide o troppo ampie', async ({ request }) => {
+  expect((await request.get('/api/places')).status()).toBe(400);
+  expect((await request.get('/api/places?bbox=42,12,41,13')).status()).toBe(400);
+  expect((await request.get('/api/places?bbox=0,0,1,1')).status()).toBe(422);
+});
+
 test('creazione, aggiornamento, lettura ed eliminazione sono persistenti in D1', async ({ request }) => {
   const headers = identity('crud');
   expect((await request.post('/api/itineraries', { headers, data: route('crud-route') })).status()).toBe(200);

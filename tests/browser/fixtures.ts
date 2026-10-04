@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { itineraries, places, type Itinerary } from '../../app/data';
 
 const root = process.cwd();
@@ -8,17 +9,33 @@ const testUser = { displayName: 'Giulia Test', email: 'giulia@example.test' };
 export class AppHarness {
   readonly page: Page;
   authenticated = false;
+  liveBackend = false;
+  userId = `journey-${randomUUID()}`;
+  user = { ...testUser };
   ai = false;
   failSave = false;
   failCity = false;
   failWalking = false;
   failChat = false;
+  failDelete = false;
+  failPlaces = false;
+  areaRequests: number[][] = [];
   integratedReviews = false;
+  chatReplies: { message: string; placeIds: string[] }[] = [];
+  chatRequests: Record<string, unknown>[] = [];
   saved: Itinerary[] = [];
   profile = { name: 'Giulia Test', interest: 'culture' };
   errors: string[] = [];
   unexpectedExternal: string[] = [];
   constructor(page: Page) { this.page = page; }
+  identityHeaders(): Record<string, string> {
+    return this.authenticated ? {
+      'oai-authenticated-user-id': this.userId,
+      'oai-authenticated-user-email': this.user.email,
+      'oai-authenticated-user-full-name': encodeURIComponent(this.user.displayName),
+      'oai-authenticated-user-full-name-encoding': 'percent-encoded-utf-8',
+    } : {};
+  }
   get isMobile() { return (this.page.viewportSize()?.width ?? 1366) <= 800; }
   async install() {
     this.page.on('pageerror', error => this.errors.push(error.message));
@@ -48,11 +65,41 @@ export class AppHarness {
     await this.page.route('https://tile.openstreetmap.org/**', route => route.fulfill({
       body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64'), contentType: 'image/png',
     }));
+    // Simulate the identity provider's return, while the app reads real session/D1 APIs.
+    await this.page.route('**/signin-with-chatgpt**', async route => {
+      this.authenticated = true;
+      await route.fulfill({ status: 302, headers: { location: '/', 'cache-control': 'no-store' } });
+    });
+    await this.page.route('**/signout-with-chatgpt**', async route => {
+      this.authenticated = false;
+      await route.fulfill({ status: 302, headers: { location: '/', 'cache-control': 'no-store' } });
+    });
     await this.page.route('**/api/**', async route => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       const fulfill = (data: unknown, status = 200) => route.fulfill({ json: data, status });
-      if (path === '/api/session') return fulfill({ user: this.authenticated ? testUser : null, ai: this.ai, profile: this.authenticated ? this.profile : null });
+      if (this.liveBackend && ['/api/session', '/api/profile', '/api/itineraries'].includes(path)) {
+        if (path === '/api/itineraries' && req.method() === 'POST' && this.failSave) return fulfill({ error: 'Salvataggio non riuscito. Il percorso è ancora aperto: riprova.' }, 503);
+        if (path === '/api/itineraries' && req.method() === 'DELETE' && this.failDelete) return fulfill({ error: 'Impossibile rimuovere il percorso. Riprova.' }, 503);
+        const headers = await req.allHeaders();
+        for (const name of Object.keys(headers)) if (name.startsWith('oai-authenticated-user-')) delete headers[name];
+        Object.assign(headers, this.identityHeaders());
+        if (path === '/api/session') {
+          const response = await route.fetch({ headers });
+          const data = await response.json();
+          return route.fulfill({ response, json: { ...data, ai: this.ai } });
+        }
+        return route.continue({ headers });
+      }
+      if (path === '/api/session') return fulfill({ user: this.authenticated ? this.user : null, ai: this.ai, profile: this.authenticated ? this.profile : null });
+      if (path === '/api/places') {
+        this.areaRequests.push(new URL(req.url()).searchParams.get('bbox')!.split(',').map(Number));
+        return this.failPlaces ? fulfill({ places: [], available: false }) : fulfill({ available: true, places: [...places,
+          { ...places[0], id: 'test-museum', name: 'Museo della zona Test', lat: 41.935, lng: 12.4823, image: undefined },
+          { ...places[7], id: 'test-food', name: 'Bottega della zona Test', lat: 41.936, lng: 12.49, image: undefined },
+          { ...places[10], id: 'test-park', name: 'Giardino della zona Test', lat: 41.937, lng: 12.475, image: undefined },
+        ] });
+      }
       if (path === '/api/profile') { this.profile = req.postDataJSON(); return fulfill({ ok: true }); }
       if (path === '/api/itineraries') {
         if (!this.authenticated) return fulfill({ error: 'Accedi per salvare il percorso.' }, 401);
@@ -72,9 +119,12 @@ export class AppHarness {
         available: true, rating: '4.5', numReviews: '25', webUrl: 'https://www.tripadvisor.it/Attraction_Review-test',
         reviews: [{ id: 'test-review', title: 'Una visita indimenticabile', text: 'Recensione simulata per verificare il dettaglio della tappa.', user: { username: 'Visitatore Test' }, published_date: '2026-10-01', url: 'https://www.tripadvisor.it/ShowUserReviews-test' }],
       } : { available: false, reviews: [] });
-      if (path === '/api/chat') return this.failChat
-        ? fulfill({ error: 'L’assistente AI non risponde al momento. Riprova o usa le domande guidate.' }, 503)
-        : fulfill({ message: 'Ti propongo il Pantheon e Piazza Navona, con una passeggiata tranquilla.', placeIds: ['pantheon', 'navona'] });
+      if (path === '/api/chat') {
+        this.chatRequests.push(req.postDataJSON());
+        return this.failChat
+          ? fulfill({ error: 'L’assistente AI non risponde al momento. Riprova o usa le domande guidate.' }, 503)
+          : fulfill(this.chatReplies.shift() ?? { message: 'Ti propongo il Pantheon e Piazza Navona, con una passeggiata tranquilla.', placeIds: ['pantheon', 'navona'] });
+      }
       if (path === '/api/city') return this.failCity ? fulfill({ error: 'Non ho trovato questa città. Prova un altro nome.' }, 404) : fulfill({
         city: 'Firenze', center: [43.77, 11.25],
         places: places.slice(0, 3).map((p, i) => ({ ...p, id: `firenze-${i}`, name: ['Duomo di Firenze', 'Piazza della Signoria', 'Ponte Vecchio'][i], lat: 43.77 + i * 0.001, lng: 11.25, image: undefined })),
@@ -85,7 +135,7 @@ export class AppHarness {
   }
   async goto() {
     await this.page.goto('/');
-    await expect(this.page.locator('.custom-map-pin')).toHaveCount(12);
+    await expect.poll(() => this.page.locator('.custom-map-pin').count()).toBeGreaterThan(0);
     await expect(this.page.getByRole('button', { name: this.authenticated ? 'Il mio profilo' : 'Accedi', exact: true })).toBeVisible();
     await this.page.evaluate(() => document.fonts.ready);
     await expect(this.page.locator('.workspace')).toHaveClass(this.isMobile ? /show-map/ : /workspace/);

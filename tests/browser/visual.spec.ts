@@ -3,6 +3,15 @@ import { test, expect } from './fixtures';
 test('screenshot · ingresso e mappa centrale', async ({ app }) => {
   await app.goto(); await app.snapshot('01-ingresso.png');
 });
+test('screenshot · zoom aperto, risultati geografici e lista', async ({ app, page }) => {
+  await app.goto();
+  await page.getByRole('button', { name: 'Riduci mappa' }).click();
+  await expect(page.locator('.custom-map-pin')).toHaveCount(15);
+  await app.showGuide();
+  await page.locator('.map-results').evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(page.getByRole('heading', { name: 'Luoghi sulla mappa', exact: true })).toBeVisible();
+  await app.snapshot('07-risultati-mappa.png');
+});
 test('screenshot · assistente e questionario', async ({ app, page }) => {
   await app.goto(); await app.showGuide();
   await page.getByRole('button', { name: 'Su misura', exact: true }).click();

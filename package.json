@@ -17,9 +17,11 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:browser": "playwright test",
-    "test:flows": "playwright test flows.spec.ts storage.spec.ts",
+    "test:flows": "playwright test flows.spec.ts map-results.spec.ts storage.spec.ts",
+    "test:map": "playwright test map-results.spec.ts",
+    "test:journeys": "playwright test journeys.spec.ts",
     "test:visual": "playwright test visual.spec.ts",
-    "test:visual:update": "playwright test visual.spec.ts --update-snapshots",
+    "test:visual:update": "playwright test visual.spec.ts --update-snapshots=all",
     "test:report": "playwright show-report"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Suite di test Cicerone
 
-[Esito dell’ultima verifica completa](VERIFICATION.md): 140 casi superati.
+[Esito dell’ultima verifica completa](VERIFICATION.md): 198 casi superati.
 
 ## Esecuzione
 
@@ -27,6 +27,8 @@ rimossi al termine. Un server già presente su 5180 causa un errore, senza riuso
 | `npm run test:unit` | Logica itinerari, autenticazione, validazione e servizi |
 | `npm run test:unit:watch` | Test del codice durante lo sviluppo |
 | `npm run test:flows` | Flussi, accessibilità e API reali locali |
+| `npm run test:journeys` | Sei interazioni complete su desktop, tablet e mobile, con video |
+| `npm run test:map` | Zoom, trascinamento, filtri, nuove ricerche e risposte fuori ordine |
 | `npm run test:visual` | Confronti con gli screenshot approvati |
 | `npm run test:visual:update` | Rigenera esplicitamente gli screenshot da revisionare |
 | `npm run test:report` | Apre il report HTML dell’ultima esecuzione browser |
@@ -42,6 +44,8 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
   catalogo Roma, ricerca città, categorie e duplicati; conversione coordinate
   OSRM; corrispondenza geografica Tripadvisor; autenticazione AI, limite
   giornaliero, output strutturato, ID estranei e guasti dei provider.
+  Include inoltre bounding box, bordi e antimeridiano, categorie, duplicati
+  geografici, aree non valide o troppo ampie e fallback della ricerca luoghi.
 - **API sul Worker compilato e D1:** creazione, aggiornamento senza duplicazione,
   lettura, eliminazione, due utenti con il medesimo ID percorso, isolamento dei
   profili, richieste anonime, origine delle scritture, dati non validi, cache
@@ -55,7 +59,18 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
   navigazione a piedi. Axe verifica WCAG A/AA sulle viste iniziale, guida, login,
   itinerario e dettaglio tappa.
 - **Grafica:** ingresso, questionario, percorso, dettaglio tappa, profilo e
-  percorsi salvati, ciascuno a **1366×900**, **820×1180** e **390×844**.
+  percorsi salvati, più la lista dei risultati dopo l’allargamento della mappa,
+  ciascuno a **1366×900**, **820×1180** e **390×844**.
+- **Risultati sulla mappa:** sette casi per dimensione verificano riduzione e
+  aumento dei risultati, nuovi luoghi nella vista allargata, doppio clic,
+  tastiera, rotella, trascinamento fuori zona, filtri, apertura dei dettagli,
+  riprova dopo un guasto, conservazione dei luoghi noti, risposta vecchia
+  scartata e itinerario selezionato integro durante lo zoom.
+- **Interazioni complete:** visita senza login, viaggio gastronomico pianificato,
+  passeggiata dalla propria posizione con conversazione AI, ricerca di Firenze,
+  recupero dai guasti e due account indipendenti. Ogni storia attraversa più
+  schermate e usa i veri endpoint di sessione, profilo e itinerari con D1
+  temporaneo. Vedere [scenari e passaggi verificati](SCENARIOS.md).
 
 ## Screenshot e report
 
@@ -84,10 +99,23 @@ Il report è in `playwright-report/index.html`, i risultati JSON in
 `test-results/results.json`. Gli errori conservano screenshot, video e trace
 consultabili nel report; questi file sono ignorati da Git. Il report è rigenerato
 a ogni comando browser, quindi un’esecuzione parziale mostra solo i casi scelti.
+Le interazioni complete conservano video, trace e screenshot delle tappe
+principali **anche quando passano**, con i passaggi nominati nel report.
+Le sessioni aggiuntive hanno un proprio video allegato al medesimo caso.
 
 ## Confini della verifica
 
-Le schermate usano fixture per sessione, città, salvataggi, AI, routing e recensioni.
+I flussi brevi e i confronti grafici usano fixture per sessione, città, salvataggi,
+AI, routing e recensioni. Le interazioni complete usano invece sessione, profilo
+e salvataggi del Worker compilato con D1 locale: un ricaricamento o un nuovo
+contesto browser devono ritrovare i dati scritti. Il ritorno dal login e dal
+logout viene simulato; AI, ricerca città, routing, recensioni e destinazione
+Google Maps restano fixture controllate. La navigazione apre una vera nuova
+scheda e ne verifica partenza, destinazione, tappe e modalità a piedi.
+La ricerca dei luoghi sulla mappa usa risposte controllate di `/api/places`
+nel browser; le coordinate e le richieste al provider sono verificate nei test
+unitari e la validazione delle aree sul Worker locale. Le risposte reali dei
+servizi pubblici possono essere diverse o temporaneamente indisponibili.
 Tutte le richieste esterne inattese vengono bloccate e fanno fallire il caso:
 non vengono effettuate chiamate a pagamento. I test unitari simulano separatamente
 i confini con i provider; i test D1 esercitano invece i veri endpoint dell’app.

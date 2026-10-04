@@ -28,7 +28,7 @@ test('espande la mappa, cambia zoom e riapre la guida', async ({ app, page }) =>
   await app.goto(); await app.showGuide();
   await page.getByRole('button', { name: 'Espandi mappa', exact: true }).click();
   await expect(page.locator('.explore-pane')).not.toBeVisible();
-  const marker = page.locator('.custom-map-pin[title="Colosseo"]');
+  const marker = page.locator('.custom-map-pin[title="Piazza del Campidoglio"]');
   const before = (await marker.boundingBox())!;
   await page.getByRole('button', { name: 'Ingrandisci mappa', exact: true }).click();
   await expect.poll(async () => (await marker.boundingBox())!.x).not.toBe(before.x);
