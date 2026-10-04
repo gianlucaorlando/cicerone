@@ -1,0 +1,3 @@
+import { z } from 'zod';
+import { coordinate, error, readBody, remote } from '../shared';
+export async function POST(request:Request){try{const {coordinates}=z.object({coordinates:z.array(coordinate).min(2).max(13)}).parse(await readBody(request));const coords=coordinates.map(([lat,lng])=>`${lng},${lat}`).join(';');const data=await remote(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`);if(data.code!=='Ok'||!data.routes?.[0])throw new Error();const route=data.routes[0];return Response.json({coordinates:route.geometry.coordinates.map(([lng,lat]:[number,number])=>[lat,lng]),distance:route.distance,duration:route.duration});}catch{return error('Calcolo del percorso pedonale non disponibile.',503);}}
