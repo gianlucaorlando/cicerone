@@ -3,6 +3,7 @@ import './scripts/test-run-path.mjs';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/render/**',
   testMatch: /.*\.spec\.ts/,
   globalTeardown: './tests/global-teardown.ts',
   fullyParallel: true,
@@ -31,9 +32,9 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   projects: [
-    { name: 'desktop', testIgnore: '**/api/**', use: { viewport: { width: 1366, height: 900 } } },
-    { name: 'tablet', testIgnore: '**/api/**', use: { viewport: { width: 820, height: 1180 }, hasTouch: true } },
-    { name: 'mobile', testIgnore: '**/api/**', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'desktop', testIgnore: ['**/api/**', '**/render/**'], use: { viewport: { width: 1366, height: 900 } } },
+    { name: 'tablet', testIgnore: ['**/api/**', '**/render/**'], use: { viewport: { width: 820, height: 1180 }, hasTouch: true } },
+    { name: 'mobile', testIgnore: ['**/api/**', '**/render/**'], use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     { name: 'api', testMatch: '**/api/**/*.spec.ts' },
   ],
 });

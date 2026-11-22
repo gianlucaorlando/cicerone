@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { env } from '@/lib/runtime';
 import { z } from 'zod';
 import { authenticated, coordinate, db, error, placeSchema, readBody, sameOrigin } from '../shared';
 export async function POST(request:Request){if(!sameOrigin(request))return error('Richiesta non autorizzata.',403);if(!env.OPENAI_API_KEY)return error('La conversazione AI deve ancora essere attivata. Puoi usare le domande guidate.',503);const user=await authenticated();if(!user)return error('Accedi per conversare con il tuo Cicerone.',401);let input;try{input=z.object({messages:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(5000)})).max(30),city:z.string().max(100),places:z.array(placeSchema).max(45),prefs:z.object({duration:z.number(),interest:z.string().max(30),pace:z.string().max(30),budget:z.string().max(30)}),date:z.string().nullable(),origin:coordinate}).parse(await readBody(request));}catch{return error('Il messaggio è troppo lungo o contiene dati non validi.');}

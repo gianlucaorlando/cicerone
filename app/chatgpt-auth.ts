@@ -1,10 +1,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { env } from '@/lib/runtime';
+import { sessionUser } from '@/lib/account-auth';
 
 export type ChatGPTUser = {
   userId: string;
   displayName: string;
   email: string;
+  username?: string;
   fullName: string | null;
 };
 
@@ -20,6 +23,8 @@ const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
+  // Public Node servers must never trust the identity headers used by Sites.
+  if (env.CICERONE_RUNTIME === 'render') return sessionUser(requestHeaders.get('cookie'));
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   if (!userId || !email) return null;

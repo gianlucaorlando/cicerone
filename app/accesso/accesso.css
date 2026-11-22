@@ -1,0 +1,12 @@
+.login-page{min-height:100dvh;display:grid;place-items:center;padding:28px 18px;background:#f7f5ef}
+.login-card{width:min(100%,440px);padding:36px;background:#fcfcfa;border:1px solid #e8eae5;border-radius:20px;box-shadow:0 16px 60px #25282508}
+.login-brand{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:32px;letter-spacing:-1.5px;margin-bottom:30px}
+.login-brand span{color:#ec672f}.login-card h1{font-family:Manrope,sans-serif;font-size:30px;line-height:1.25;letter-spacing:-1px}
+.login-card>p{font-size:15px;line-height:1.7;color:#565c53;margin-top:18px}
+.login-card form{margin-top:24px}.login-card label{display:block;font-size:14px;font-weight:600;margin-top:18px}
+.login-card label>span{font-weight:400;color:#565c53}.login-card input{display:block;margin-top:7px;width:100%;min-width:0;padding:11px 12px;background:#fff;border:1px solid #cbd0c5;border-radius:8px;font-size:16px}
+.login-card form>small{display:block;margin-top:7px;color:#565c53;font-size:12px;line-height:1.6}.login-card form>.primary{margin-top:24px;min-height:46px}
+.login-card .login-error{color:#a83216;background:#fff1eb;border-radius:8px;padding:12px;font-size:14px;line-height:1.5;margin-top:16px}
+.login-switch{display:block;text-align:center;width:100%;margin-top:20px;text-decoration:underline;text-underline-offset:4px;font-size:14px;line-height:1.7}
+.login-back{display:block;text-align:center;font-size:14px;color:#565c53;margin-top:24px}
+@media(max-width:440px){.login-card{padding:26px 22px}.login-card h1{font-size:28px}.login-page{padding:18px 14px}}

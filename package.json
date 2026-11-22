@@ -6,6 +6,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "build:render": "next build --webpack",
+    "start:render": "node scripts/start-render.mjs",
+    "test:render": "npm run build:render && playwright test --config playwright.render.config.ts",
     "install:ci": "node scripts/install-ci.mjs",
     "dev": "node scripts/run-framework.mjs dev",
     "build": "node scripts/run-framework.mjs build",
@@ -22,7 +25,8 @@
     "test:journeys": "playwright test journeys.spec.ts",
     "test:visual": "playwright test visual.spec.ts",
     "test:visual:update": "playwright test visual.spec.ts --update-snapshots=all",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "backup:render": "node scripts/backup-render.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

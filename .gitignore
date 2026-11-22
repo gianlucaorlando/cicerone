@@ -14,9 +14,12 @@
 /coverage
 /playwright-report/
 /test-results/
+/test-results-render/
 
 # next.js
 /.next/
+/.next-render/
+/.local/
 /.vinext/
 /out/
 

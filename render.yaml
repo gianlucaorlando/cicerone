@@ -1,0 +1,26 @@
+# Single-instance deployment: SQLite data persists across restarts and deploys.
+services:
+  - type: web
+    name: cicerone
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build:render
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    disk:
+      name: cicerone-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: NODE_ENV
+        value: production
+      - key: SQLITE_PATH
+        value: /var/data/cicerone.sqlite
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini

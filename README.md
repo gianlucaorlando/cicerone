@@ -1,5 +1,67 @@
 # Cicerone
 
+## Pubblicazione su Render
+
+Il file `render.yaml` prepara un servizio Node in Frankfurt con un disco persistente
+da 1 GB montato su `/var/data`. Il build usa Next.js; la versione Sites/Cloudflare
+resta disponibile con i comandi originali. Node è fissato in `.node-version`.
+
+```sh
+npm ci --include=dev
+npm run build:render
+npm run start:render
+```
+
+Il server ascolta su `0.0.0.0` e sulla porta `PORT` (3000 in locale).
+`/api/health` controlla la disponibilità del database. Le migrazioni SQLite
+(`drizzle/` per i dati comuni, `server/migrations/` per gli account) sono applicate
+una sola volta all’avvio del database, nel processo runtime che accede al disco.
+Non vengono eseguite durante il build.
+
+Su Render l’accesso usa **username e password** con registrazione su `/accesso`.
+Gli username sono univoci, senza distinzione fra maiuscole e minuscole; le password
+richiedono almeno 12 caratteri e sono conservate con PBKDF2 SHA-256, 600.000
+iterazioni e salt casuale. Le sessioni durano 30 giorni; il database conserva solo
+il digest del token. Cookie HttpOnly/SameSite, Secure su HTTPS; logout con revoca
+server, verifica dell’origine e limiti persistenti ai tentativi di accesso.
+Gli header di identità Sites non autenticano richieste sul server Node pubblico.
+Il recupero autonomo di una password dimenticata non è ancora disponibile.
+
+`SQLITE_PATH` deve restare `/var/data/cicerone.sqlite` sul servizio Render.
+`APP_ORIGIN` è facoltativo: senza dominio personalizzato viene usato
+`RENDER_EXTERNAL_URL`. Con un dominio personalizzato impostare `APP_ORIGIN`
+all’origine HTTPS pubblica, senza slash finale.
+
+Le sole chiavi facoltative sono `OPENAI_API_KEY` e `TRIPADVISOR_API_KEY`, da
+inserire nella pagina Environment di Render. Senza chiavi funzionano mappa,
+questionario, account e itinerari; la chat usa la modalità guidata e le recensioni
+offrono il collegamento a Tripadvisor. Il Blueprint non contiene segreti.
+
+Il piano dichiarato costa circa 7 USD/mese, più 0,25 USD/mese per il disco da
+1 GB, esclusi consumi API, imposte ed eventuali extra. Un disco persistente
+consente una sola istanza e comporta una breve interruzione durante ogni deploy.
+Per scalare su più istanze occorre un database esterno.
+Riferimenti: [prezzi](https://render.com/pricing.md),
+[dischi persistenti](https://render.com/docs/disks.md).
+
+Prima del deploy eseguire `npm run typecheck`, `npm run test:unit` e
+`npm run test:render`. Quest’ultimo verifica il build Node di produzione, account,
+sessioni, isolamento dei dati e accesso mobile su un database temporaneo separato.
+GitHub Actions esegue gli stessi controlli su Linux e Node 24.
+I dati D1 già pubblicati su Sites non vengono trasferiti automaticamente: l’istanza
+Render parte con un database nuovo.
+
+Per un backup consistente del database in esecuzione, usare la Shell di Render:
+
+```sh
+npm run backup:render -- /var/data/backups/cicerone.sqlite
+```
+
+Scaricare poi il backup su un sistema esterno con SCP. Per ripristinarlo, fermare
+le scritture e il servizio, preservare il database corrente e i relativi file WAL/SHM,
+sostituirli con il backup e riavviare. Non sostituire un database SQLite mentre è
+aperto. Gli snapshot del disco non sostituiscono i backup nativi SQLite.
+
 App in italiano per creare itinerari urbani, con mappa Leaflet/OpenStreetMap, domande guidate, ricerca città, navigazione pedonale, pianificazione per data e itinerari salvati.
 
 ## Avvio
