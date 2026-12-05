@@ -6,10 +6,10 @@ test('screenshot · ingresso e mappa centrale', async ({ app }) => {
 test('screenshot · zoom aperto, risultati geografici e lista', async ({ app, page }) => {
   await app.goto();
   await page.getByRole('button', { name: 'Riduci mappa' }).click();
-  await expect(page.locator('.custom-map-pin')).toHaveCount(8);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(15);
   await expect.poll(() => app.areaRequests.length).toBeGreaterThan(0);
   await expect(page.locator('.map-label')).toHaveAttribute('aria-busy', 'false');
-  await expect(page.locator('.map-results')).toContainText('su 15 disponibili');
+  await expect(page.locator('.map-results .suggestion-count')).toHaveText('15 risultati');
   await app.showGuide();
   await page.locator('.map-results').evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await expect(page.getByRole('heading', { name: 'Luoghi sulla mappa', exact: true })).toBeVisible();

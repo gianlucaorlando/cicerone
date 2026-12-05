@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { places } from '../../app/data';
-import { inMapBounds, mapPlaces, overviewPlaces, mergePlaces, type MapBounds } from '../../app/map-results';
+import { inMapBounds, mapPlaces, mergePlaces, type MapBounds } from '../../app/map-results';
 import { GET } from '../../app/api/places/route';
 
 const bounds: MapBounds = { south: 41.89, west: 12.47, north: 41.9, east: 12.49, zoom: 16 };
@@ -37,25 +37,23 @@ describe('risultati nell’area della mappa', () => {
     ]);
     expect(found).toEqual([pantheon, { ...pantheon, id: 'far', lat: 45 }]);
   });
-  it('riduce progressivamente la densità allontanandosi e restituisce i dettagli riavvicinandosi', () => {
-    const original = structuredClone(places);
-    const counts = [14, 13, 12, 11, 10, 3].map(zoom => overviewPlaces(places, { ...bounds, zoom }).length);
-    expect(counts).toEqual([12, 6, 3, 2, 1, 1]);
-    expect(overviewPlaces(places, bounds)).toEqual(places);
-    expect(overviewPlaces(places, null)).toEqual(places);
-    expect(places).toEqual(original);
+  it('allargando l’area aggiunge luoghi senza nascondere quelli già visibili', () => {
+    const near = mapPlaces(places, bounds);
+    const wider = { south: 41.88, west: 12.46, north: 41.91, east: 12.50, zoom: 13 };
+    const expanded = mapPlaces(places, wider);
+    expect(expanded.length).toBeGreaterThan(near.length);
+    expect(expanded.map(place => place.id)).toEqual(expect.arrayContaining(near.map(place => place.id)));
+    expect(expanded).toEqual(places);
+    for (const zoom of [12, 11, 10, 3]) expect(mapPlaces(places, { ...wider, zoom })).toEqual(expanded);
   });
-  it('distribuisce la panoramica tra luoghi distanti e interessi diversi senza creare pin fittizi', () => {
-    const result = overviewPlaces(places, { ...bounds, zoom: 12 });
-    expect(new Set(result.map(place => place.kind))).toEqual(new Set(['culture', 'food', 'walk']));
-    expect(result[0]).toBe(places[0]);
-    expect(result.every(place => places.includes(place))).toBe(true);
-    expect(overviewPlaces([], { ...bounds, zoom: 8 })).toEqual([]);
-    expect(overviewPlaces([places[0]], { ...bounds, zoom: 8 })).toEqual([places[0]]);
+  it('l’unzoom conserva tutti i luoghi della categoria scelta, anche nella vista ampia', () => {
+    const wider = { south: 41.88, west: 12.46, north: 41.91, east: 12.50, zoom: 10 };
     const food = places.filter(place => place.kind === 'food');
-    expect(overviewPlaces(food, { ...bounds, zoom: 13 })).toHaveLength(2);
-    expect(overviewPlaces(food, { ...bounds, zoom: 12 })).toHaveLength(1);
-    expect(overviewPlaces(food, { ...bounds, zoom: 14 })).toEqual(food);
+    const near = mapPlaces(places, bounds, 'food');
+    const expanded = mapPlaces(places, wider, 'food');
+    expect(expanded).toEqual(food);
+    expect(expanded.length).toBeGreaterThan(near.length);
+    expect(expanded.map(place => place.id)).toEqual(expect.arrayContaining(near.map(place => place.id)));
   });
 });
 

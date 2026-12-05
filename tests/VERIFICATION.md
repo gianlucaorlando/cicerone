@@ -1,3 +1,21 @@
+# Verifica dell’unzoom — 5 dicembre 2026
+
+Allargando la mappa restano visibili tutti i punti già trovati nell’area e si
+aggiungono quelli della nuova inquadratura, senza riduzioni legate allo zoom.
+
+- TypeScript: superato.
+- Test unitari: 93 superati.
+- Mappa e confronti grafici su desktop, tablet e mobile: 45 superati.
+- Build Next.js di produzione e test Render: 3 superati.
+
+Totale della verifica mirata: **141 casi superati**. Verificati anche gli
+allargamenti ripetuti con animazioni attive, i filtri, la riprova dopo un guasto,
+le risposte fuori ordine e la conservazione delle tappe dell’itinerario.
+I tre nuovi riferimenti grafici della vista allargata sono stati controllati
+visivamente e confermati con un confronto senza aggiornamento automatico.
+
+La verifica completa storica è riportata di seguito.
+
 # Esito verificato — 4 ottobre 2026
 
 Eseguito `npm test` sul build di produzione locale, con aggiornamento automatico

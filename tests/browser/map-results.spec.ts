@@ -7,32 +7,43 @@ const extras = [
   { ...places[10], id: 'test-park', name: 'Giardino della zona Test', lat: 41.937, lng: 12.475, image: undefined },
 ];
 
-test('il pulsante meno riduce davvero i risultati a ogni livello, anche con animazioni e nuove risposte', async ({ app, page }) => {
+test('l’unzoom aggiunge nuovi luoghi e conserva quelli già visibili anche con animazioni attive', async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await app.goto();
   await expect(page.locator('.custom-map-pin')).toHaveCount(12);
-  for (const count of [8, 4, 2, 1]) {
+  const initialNames = await page.locator('.custom-map-pin').evaluateAll(pins => pins.map(pin => pin.getAttribute('title')));
+  const separation = () => page.locator('.custom-map-pin').evaluateAll(pins => {
+    const pair = ['Colosseo', 'Supplì Roma'].map(name => pins.find(pin => pin.getAttribute('title') === name));
+    if (pair.some(pin => !pin)) return 0;
+    const [first, second] = pair.map(pin => pin!.getBoundingClientRect());
+    return Math.hypot(first.x - second.x, first.y - second.y);
+  });
+  const initialSeparation = await separation();
+  for (let level = 0; level < 4; level++) {
     await page.getByRole('button', { name: 'Riduci mappa' }).click();
-    await expect(page.locator('.custom-map-pin')).toHaveCount(count);
-    await expect(page.locator('.map-results-list button')).toHaveCount(count);
-    await expect(page.locator('.map-label')).toContainText(`${count} ${count === 1 ? 'luogo' : 'luoghi'} in evidenza`);
-    if (count === 8) {
+    await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (level + 1))).toBeLessThan(2);
+    await expect(page.locator('.custom-map-pin')).toHaveCount(15);
+    await expect(page.locator('.map-results-list button')).toHaveCount(15);
+    await expect(page.locator('.map-label')).toContainText('15 luoghi in questa zona');
+    const names = await page.locator('.custom-map-pin').evaluateAll(pins => pins.map(pin => pin.getAttribute('title')));
+    expect(names).toEqual(expect.arrayContaining(initialNames));
+    if (level === 0) {
       await expect.poll(() => app.areaRequests.length).toBeGreaterThan(0);
       await expect(page.locator('.map-label')).toHaveAttribute('aria-busy', 'false');
-      await expect(page.locator('.map-results')).toContainText('su 15 disponibili');
+      await expect(page.locator('.map-results-list')).toContainText('Museo della zona Test');
     }
   }
-  for (const count of [2, 4, 8, 12]) {
+  for (const [level, count] of [15, 15, 15, 12].entries()) {
     await page.getByRole('button', { name: 'Ingrandisci mappa' }).click();
+    await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (3 - level))).toBeLessThan(2);
     await expect(page.locator('.custom-map-pin')).toHaveCount(count);
     await expect(page.locator('.map-results-list button')).toHaveCount(count);
   }
   await app.showGuide();
-  await expect(page.locator('.map-results')).not.toContainText('Vista d’insieme');
   await expect(page.locator('.map-results-list')).toContainText('Pantheon');
 });
 
-test('zoom e unzoom aggiornano pin, conteggio e lista rispettando la densità della panoramica', async ({ app, page }) => {
+test('zoom e unzoom aggiornano pin, conteggio e lista seguendo l’area visibile', async ({ app, page }) => {
   await app.goto();
   const initial = await page.locator('.custom-map-pin').count();
   await page.getByRole('button', { name: 'Ingrandisci mappa' }).click();
@@ -42,10 +53,10 @@ test('zoom e unzoom aggiornano pin, conteggio e lista rispettando la densità de
   await expect(page.locator('.map-label')).toContainText(`${narrowed} ${narrowed === 1 ? 'luogo' : 'luoghi'}`);
   await expect(page.locator('.map-results-list button')).toHaveCount(narrowed);
   for (let index = 0; index < 3; index++) await page.getByRole('button', { name: 'Riduci mappa' }).click();
-  await expect(page.locator('.custom-map-pin')).toHaveCount(8);
-  await expect(page.locator('.map-label')).toContainText('8 luoghi in evidenza');
+  await expect(page.locator('.custom-map-pin')).toHaveCount(15);
+  await expect(page.locator('.map-label')).toContainText('15 luoghi in questa zona');
   await app.showGuide();
-  await expect(page.locator('.map-results-list button')).toHaveCount(8);
+  await expect(page.locator('.map-results-list button')).toHaveCount(15);
   await page.getByRole('button', { name: 'Apri dettaglio di Museo della zona Test', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Museo della zona Test', exact: true })).toBeVisible();
 });
@@ -75,9 +86,9 @@ test('categoria e area filtrano gli stessi risultati e il dettaglio conserva il 
   await expect(page.locator('.custom-map-pin')).toHaveCount(3);
   await page.getByRole('button', { name: 'Espandi mappa', exact: true }).click();
   await page.getByRole('button', { name: 'Riduci mappa' }).click();
-  await expect(page.locator('.custom-map-pin')).toHaveCount(2);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(4);
   await app.showGuide();
-  await expect(page.locator('.map-results-list button')).toHaveCount(2);
+  await expect(page.locator('.map-results-list button')).toHaveCount(4);
   const result = page.getByRole('button', { name: 'Apri dettaglio di Bottega della zona Test', exact: true });
   await result.click();
   await expect(page.getByRole('dialog', { name: 'Bottega della zona Test', exact: true })).toBeVisible();
@@ -108,10 +119,10 @@ test('una ricerca fallita mantiene i luoghi noti e permette di riprovare la stes
   await page.getByRole('button', { name: 'Riduci mappa' }).click();
   await app.showGuide();
   await expect(page.locator('.map-results')).toContainText('Non riesco a cercare altri luoghi');
-  await expect(page.locator('.custom-map-pin')).toHaveCount(6);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(12);
   app.failPlaces = false;
   await page.locator('.map-results').getByRole('button', { name: 'Riprova', exact: true }).click();
-  await expect(page.locator('.custom-map-pin')).toHaveCount(8);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(15);
   await expect(page.locator('.map-results-list')).toContainText('Museo della zona Test');
   await expect(page.locator('.map-results')).not.toContainText('Non riesco a cercare altri luoghi');
   expect(app.areaRequests).toHaveLength(2);
@@ -120,7 +131,7 @@ test('una ricerca fallita mantiene i luoghi noti e permette di riprovare la stes
   await page.getByRole('button', { name: 'Ingrandisci mappa' }).click();
   await page.getByRole('button', { name: 'Riduci mappa' }).click();
   await expect(page.locator('.map-results')).toContainText('Non riesco a cercare altri luoghi');
-  await expect(page.locator('.custom-map-pin')).toHaveCount(8);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(15);
 });
 
 test('una risposta vecchia non sostituisce la nuova inquadratura dopo uno zoom rapido', async ({ app, page }) => {
@@ -143,10 +154,10 @@ test('una risposta vecchia non sostituisce la nuova inquadratura dopo uno zoom r
     await firstReceived;
     await page.getByRole('button', { name: 'Riduci mappa' }).click();
     await page.getByRole('button', { name: 'Riduci mappa' }).click();
-    await expect(page.locator('.custom-map-pin')).toHaveCount(8);
+    await expect(page.locator('.custom-map-pin')).toHaveCount(15);
     release(); await firstCompleted;
-    await expect(page.locator('.custom-map-pin')).toHaveCount(8);
-    await expect(page.locator('.map-label')).toContainText('8 luoghi in evidenza');
+    await expect(page.locator('.custom-map-pin')).toHaveCount(15);
+    await expect(page.locator('.map-label')).toContainText('15 luoghi in questa zona');
   } finally { release(); }
 });
 

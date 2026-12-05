@@ -66,8 +66,9 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
   tastiera, rotella, trascinamento fuori zona, filtri, apertura dei dettagli,
   riprova dopo un guasto, conservazione dei luoghi noti, risposta vecchia
   scartata e itinerario selezionato integro durante lo zoom. Il pulsante − è
-  verificato anche con animazioni attive: 12 → 8 → 4 → 2 → 1 luoghi, ritorno
-  con + e risposta del provider ricevuta nella vista d’insieme.
+  verificato anche con animazioni attive: da 12 a 15 luoghi dopo la ricerca,
+  senza perdere i pin iniziali nei successivi allargamenti. Tornando con +
+  rimangono soltanto i punti nell’area visibile, con lista e conteggio sincronizzati.
 - **Interazioni complete:** visita senza login, viaggio gastronomico pianificato,
   passeggiata dalla propria posizione con conversazione AI, ricerca di Firenze,
   recupero dai guasti e due account indipendenti. Ogni storia attraversa più
