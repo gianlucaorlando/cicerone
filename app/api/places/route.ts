@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { places, distance, type Place } from '../../data';
 import { inMapBounds, mergePlaces, searchableBounds } from '../../map-results';
-import { error, remote, OVERPASS_URL } from '../shared';
+import { error, overpass } from '../shared';
 
 const bboxSchema = z.tuple([
   z.number().min(-85).max(85), z.number().min(-180).max(180),
@@ -21,10 +21,7 @@ export async function GET(request: Request) {
   const center: [number, number] = [(south + north) / 2, (west + east) / 2];
   const query = `[out:json][timeout:12];(nwr["tourism"~"^(attraction|museum)$"]["name"](${parsed.data.join(',')});nwr["historic"~"^(monument|castle)$"]["name"](${parsed.data.join(',')});nwr["amenity"~"^(restaurant|cafe)$"]["name"](${parsed.data.join(',')});nwr["leisure"="park"]["name"](${parsed.data.join(',')}););out body center 120;`;
   try {
-    const result = await remote(OVERPASS_URL, {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(16000),
-    });
+    const result = await overpass(query);
     if (!Array.isArray(result.elements)) throw new Error('Invalid discovery response');
     const discovered: Place[] = [];
     for (const item of result.elements.slice(0, 120)) {

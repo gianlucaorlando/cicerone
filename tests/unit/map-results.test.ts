@@ -91,6 +91,25 @@ describe('ricerca dei luoghi per bounding box', () => {
     expect(await response.json()).toEqual({ places: mapPlaces(places, bounds), available: false });
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
+  it('recupera nuovi pin dal ripiego quando il primo provider restituisce HTML con HTTP 200', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response('<html>runtime error: database unavailable</html>'))
+      .mockResolvedValueOnce(Response.json({ elements: [
+        { type: 'node', id: 8, lat: 41.899, lon: 12.48, tags: { name: 'Museo recuperato', tourism: 'museum' } },
+      ] }));
+    vi.stubGlobal('fetch', fetch);
+    const result = await (await GET(request('41.89,12.47,41.9,12.49'))).json() as { available: boolean; places: typeof places };
+    expect(result.available).toBe(true);
+    expect(result.places).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Museo recuperato', lat: 41.899, lng: 12.48 })]));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[0][0]).not.toBe(fetch.mock.calls[1][0]);
+  });
+  it('non considera un ripiego regionale vuoto una ricerca riuscita dopo un guasto', async () => {
+    const fetch = vi.fn().mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(Response.json({ elements: [] }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await (await GET(request('41.89,12.47,41.9,12.49'))).json()).toEqual({ places: mapPlaces(places, bounds), available: false });
+  });
   it('restituisce una zona vuota quando non ci sono luoghi', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ elements: [] })));
     expect(await (await GET(request('0,0,0.1,0.1'))).json()).toEqual({ places: [], available: true });

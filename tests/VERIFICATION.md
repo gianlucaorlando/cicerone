@@ -4,11 +4,11 @@ Allargando la mappa restano visibili tutti i punti già trovati nell’area e si
 aggiungono quelli della nuova inquadratura, senza riduzioni legate allo zoom.
 
 - TypeScript: superato.
-- Test unitari: 93 superati.
+- Test unitari: 95 superati.
 - Mappa e confronti grafici su desktop, tablet e mobile: 45 superati.
 - Build Next.js di produzione e test Render: 3 superati.
 
-Totale della verifica mirata: **141 casi superati**. Verificati anche gli
+Totale della verifica mirata: **143 casi superati**. Verificati anche gli
 allargamenti ripetuti con animazioni attive, i filtri, la riprova dopo un guasto,
 le risposte fuori ordine e la conservazione delle tappe dell’itinerario.
 I tre nuovi riferimenti grafici della vista allargata sono stati controllati
@@ -16,6 +16,9 @@ visivamente e confermati con un confronto senza aggiornamento automatico.
 
 La ricerca dei nuovi luoghi usa l’istanza pubblica Overpass di Private.coffee.
 Le query richiedono anche le coordinate dei nodi, necessarie per creare i pin.
+Un guasto del provider, anche con HTTP 200 e contenuto non valido, attiva un
+ripiego sull’istanza europea Dresel. Entrambe le connessioni sono state
+controllate direttamente dal server Render.
 
 La verifica completa storica è riportata di seguito.
 
