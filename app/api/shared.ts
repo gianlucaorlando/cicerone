@@ -4,14 +4,14 @@ import { z } from 'zod';
 export const OVERPASS_URL = 'https://overpass.private.coffee/api/interpreter';
 const OVERPASS_EUROPE_URL = 'https://ovp.dresel.systems/api/interpreter';
 
-export async function overpass(query: string, timeout = 16000) {
+export async function overpass(query: string, timeout = 35000) {
   const deadline = AbortSignal.timeout(timeout);
   for (const [index, url] of [OVERPASS_URL, OVERPASS_EUROPE_URL].entries()) {
     try {
       const result = await remote(url, {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.any([deadline, AbortSignal.timeout(8000)]),
+        signal: index === 0 ? AbortSignal.any([deadline, AbortSignal.timeout(8000)]) : deadline,
       });
       // Some unhealthy Overpass instances return HTTP 200 with HTML or a
       // runtime-error remark. The regional fallback must actually find data:

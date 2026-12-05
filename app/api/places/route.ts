@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   if (!searchableBounds(bounds)) return error('Avvicina la mappa per cercare luoghi in questa zona.', 422);
   const curated = places.filter(place => inMapBounds(place, bounds));
   const center: [number, number] = [(south + north) / 2, (west + east) / 2];
-  const query = `[out:json][timeout:12];(nwr["tourism"~"^(attraction|museum)$"]["name"](${parsed.data.join(',')});nwr["historic"~"^(monument|castle)$"]["name"](${parsed.data.join(',')});nwr["amenity"~"^(restaurant|cafe)$"]["name"](${parsed.data.join(',')});nwr["leisure"="park"]["name"](${parsed.data.join(',')}););out body center 120;`;
+  const query = `[out:json][timeout:25];(nwr["tourism"~"^(attraction|museum)$"]["name"](${parsed.data.join(',')});nwr["historic"~"^(monument|castle)$"]["name"](${parsed.data.join(',')});nwr["amenity"~"^(restaurant|cafe)$"]["name"](${parsed.data.join(',')});nwr["leisure"="park"]["name"](${parsed.data.join(',')}););out body center 120;`;
   try {
     const result = await overpass(query);
     if (!Array.isArray(result.elements)) throw new Error('Invalid discovery response');
