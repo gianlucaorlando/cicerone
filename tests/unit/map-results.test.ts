@@ -79,6 +79,8 @@ describe('ricerca dei luoghi per bounding box', () => {
     expect(response.headers.get('cache-control')).toContain('max-age=300');
     const query = fetch.mock.calls[0][1].body.get('data');
     expect(query).toContain('(41.89,12.47,41.9,12.49)');
+    // Overpass tags-only output omits the node coordinates needed for map pins.
+    expect(query).toContain('out body center 120;');
     expect(result.places.map(p => p.name)).toEqual(expect.arrayContaining(['Pantheon', 'Museo Test', 'Caffè Test', 'Giardino Test']));
     expect(result.places.map(p => p.name)).not.toContain('Fuori area');
     expect(result.places.find(p => p.name === 'Caffè Test')).toMatchObject({ kind: 'food', address: 'Via Test, 1' });

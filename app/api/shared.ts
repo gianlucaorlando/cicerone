@@ -1,6 +1,7 @@
 import { env } from '@/lib/runtime';
 import { getChatGPTUser } from '../chatgpt-auth';
 import { z } from 'zod';
+export const OVERPASS_URL = 'https://overpass.private.coffee/api/interpreter';
 export const coordinate=z.tuple([z.number().min(-90).max(90),z.number().min(-180).max(180)]);
 export const placeSchema=z.object({id:z.string().min(1).max(100),name:z.string().min(1).max(200),lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180),kind:z.enum(['culture','food','walk']),description:z.string().max(3000),address:z.string().max(300),minutes:z.number().min(1).max(1440),image:z.string().regex(/^\/images\/[a-z-]+\.jpg$/).optional()});
 export const routeSchema=z.object({id:z.string().min(1).max(100),title:z.string().min(1).max(200),subtitle:z.string().max(5000),category:z.enum(['culture','food','walk']),image:z.string().regex(/^$|^\/images\/[a-z-]+\.jpg$/),places:z.array(placeSchema).min(1).max(12),duration:z.number().min(1).max(2880),budget:z.string().max(100),city:z.string().min(1).max(100),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),start:coordinate.optional()});
@@ -9,4 +10,4 @@ export function sameOrigin(request:Request){const origin=request.headers.get('or
 export async function authenticated(){return getChatGPTUser();}
 export const error=(message:string,status=400)=>Response.json({error:message},{status,headers:{'Cache-Control':'no-store'}});
 export async function readBody(request:Request){if(Number(request.headers.get('content-length'))>70000)throw new Error('Body too large');const text=await request.text();if(text.length>70000)throw new Error('Body too large');return JSON.parse(text);}
-export async function remote(url:string,options:RequestInit={}):Promise<any>{const response=await fetch(url,{...options,headers:{'User-Agent':'Cicerone/1.0 (https://cicerone-city-guide.hiddenstat.chatgpt.site)',...options.headers},signal:options.signal??AbortSignal.timeout(14000)});if(!response.ok)throw new Error('External service unavailable');return response.json();}
+export async function remote(url:string,options:RequestInit={}):Promise<any>{const response=await fetch(url,{...options,headers:{'User-Agent':'Cicerone/1.0 (https://github.com/gianlucaorlando/cicerone)',...options.headers},signal:options.signal??AbortSignal.timeout(14000)});if(!response.ok)throw new Error('External service unavailable');return response.json();}

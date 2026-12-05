@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { places, distance, type Place } from '../../data';
 import { inMapBounds, mergePlaces, searchableBounds } from '../../map-results';
-import { error, remote } from '../shared';
+import { error, remote, OVERPASS_URL } from '../shared';
 
 const bboxSchema = z.tuple([
   z.number().min(-85).max(85), z.number().min(-180).max(180),
@@ -19,9 +19,9 @@ export async function GET(request: Request) {
   if (!searchableBounds(bounds)) return error('Avvicina la mappa per cercare luoghi in questa zona.', 422);
   const curated = places.filter(place => inMapBounds(place, bounds));
   const center: [number, number] = [(south + north) / 2, (west + east) / 2];
-  const query = `[out:json][timeout:12];(nwr["tourism"~"^(attraction|museum)$"]["name"](${parsed.data.join(',')});nwr["historic"~"^(monument|castle)$"]["name"](${parsed.data.join(',')});nwr["amenity"~"^(restaurant|cafe)$"]["name"](${parsed.data.join(',')});nwr["leisure"="park"]["name"](${parsed.data.join(',')}););out center tags 120;`;
+  const query = `[out:json][timeout:12];(nwr["tourism"~"^(attraction|museum)$"]["name"](${parsed.data.join(',')});nwr["historic"~"^(monument|castle)$"]["name"](${parsed.data.join(',')});nwr["amenity"~"^(restaurant|cafe)$"]["name"](${parsed.data.join(',')});nwr["leisure"="park"]["name"](${parsed.data.join(',')}););out body center 120;`;
   try {
-    const result = await remote('https://overpass-api.de/api/interpreter', {
+    const result = await remote(OVERPASS_URL, {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(16000),
     });

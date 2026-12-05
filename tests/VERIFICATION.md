@@ -14,6 +14,9 @@ le risposte fuori ordine e la conservazione delle tappe dell’itinerario.
 I tre nuovi riferimenti grafici della vista allargata sono stati controllati
 visivamente e confermati con un confronto senza aggiornamento automatico.
 
+La ricerca dei nuovi luoghi usa l’istanza pubblica Overpass di Private.coffee.
+Le query richiedono anche le coordinate dei nodi, necessarie per creare i pin.
+
 La verifica completa storica è riportata di seguito.
 
 # Esito verificato — 4 ottobre 2026

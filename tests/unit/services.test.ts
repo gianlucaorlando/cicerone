@@ -51,6 +51,7 @@ describe('città e luoghi', () => {
     expect(data.itineraries.map((r: { category: string }) => r.category)).toEqual(['culture', 'food', 'walk']);
     expect(fetch.mock.calls[0][0]).toContain('lang=default');
     expect(fetch.mock.calls[1][1].method).toBe('POST');
+    expect(fetch.mock.calls[1][1].body.get('data')).toContain('out body center 90;');
   });
   it('gestisce un guasto del servizio senza inventare luoghi', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));

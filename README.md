@@ -94,14 +94,15 @@ viene nascosto in base al livello di zoom. Avvicinandosi vengono mostrati
 soltanto i luoghi che restano nell’inquadratura; pin, conteggio e lista usano
 sempre la stessa selezione. Dopo 400 ms
 senza nuovi movimenti, `/api/places?bbox=sud,ovest,nord,est` cerca altri luoghi
-su OpenStreetMap tramite Overpass. Le richieste precedenti vengono annullate e
+su OpenStreetMap tramite l’istanza Overpass di [Private.coffee](https://overpass.private.coffee/). Le richieste precedenti vengono annullate e
 le risposte superate non possono sostituire la vista attuale.
 
 Il server valida e limita l’area, restituisce fino a 120 luoghi del provider e
 mantiene i dettagli curati di Roma per i duplicati vicini. Il browser conserva
 fino a 500 luoghi scoperti durante l’esplorazione. Se la ricerca fallisce,
 rimangono disponibili i luoghi già noti e una riprova; per viste molto ampie
-viene suggerito di avvicinare la mappa. Questa ricerca non richiede una chiave.
+viene suggerito di avvicinare la mappa. Questa ricerca non richiede una chiave. Le query inviano soltanto l’area
+visibile; [informazioni sul servizio e sulla privacy](https://overpass.private.coffee/#privacy-policy).
 Un itinerario selezionato conserva le proprie tappe e la partenza durante lo
 zoom. Aprire o chiudere la guida conserva l’inquadratura quando si esplora.
 
