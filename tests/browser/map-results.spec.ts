@@ -22,7 +22,7 @@ test('l’unzoom aggiunge nuovi luoghi e conserva quelli già visibili anche con
   for (let level = 0; level < 4; level++) {
     await page.getByRole('button', { name: 'Riduci mappa' }).click();
     await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (level + 1))).toBeLessThan(2);
-    await expect(page.locator('.map-canvas')).not.toHaveClass(/leaflet-zoom-anim/);
+    await expect(page.locator('.leaflet-map-pane')).not.toHaveClass(/leaflet-zoom-anim/);
     await expect(page.locator('.custom-map-pin')).toHaveCount(15);
     await expect(page.locator('.map-results-list button')).toHaveCount(15);
     await expect(page.locator('.map-label')).toContainText('15 luoghi in questa zona');
@@ -37,7 +37,7 @@ test('l’unzoom aggiunge nuovi luoghi e conserva quelli già visibili anche con
   for (const [level, count] of [15, 15, 15, 12].entries()) {
     await page.getByRole('button', { name: 'Ingrandisci mappa' }).click();
     await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (3 - level))).toBeLessThan(2);
-    await expect(page.locator('.map-canvas')).not.toHaveClass(/leaflet-zoom-anim/);
+    await expect(page.locator('.leaflet-map-pane')).not.toHaveClass(/leaflet-zoom-anim/);
     await expect(page.locator('.custom-map-pin')).toHaveCount(count);
     await expect(page.locator('.map-results-list button')).toHaveCount(count);
   }
