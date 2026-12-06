@@ -156,6 +156,15 @@ Configurare le chiavi come segreti runtime tramite Sites. Non inserirle nel codi
 
 ## Risultati sulla mappa
 
+La chat riconosce le richieste di cambiare destinazione, anche verso città
+straniere: per esempio «Vorrei visitare Torino» o «Kyoto». Il server cerca
+la città e carica i suoi luoghi prima di rispondere con eventuali tappe.
+Mappa, catalogo, punto di partenza e messaggi successivi usano la destinazione
+risolta; la conversazione resta visibile. Un riferimento ambiguo chiede una
+precisazione. La ricerca e la risposta aggiornata consumano un solo messaggio
+del limite giornaliero. Se la città non viene trovata, la vista corrente resta
+disponibile e il testo può essere corretto e inviato di nuovo.
+
 Zoom e spostamenti aggiornano pin, conteggio, lista dei luoghi e proposte di
 itinerari nell’area inquadrata, rispettando il filtro per interesse. Allargando
 la mappa con il pulsante − rimangono visibili tutti i luoghi già trovati

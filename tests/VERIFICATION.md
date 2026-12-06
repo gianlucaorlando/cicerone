@@ -1,3 +1,23 @@
+# Destinazione richiesta in chat — 6 dicembre 2026
+
+La chat carica la città richiesta prima di scegliere le tappe. La nuova
+destinazione aggiorna mappa, catalogo, partenza, itinerario salvato e contesto
+dei messaggi successivi, mantenendo la conversazione. Le risposte tardive
+non sostituiscono una città scelta nel frattempo.
+
+- TypeScript, ESLint mirato e build Next.js di produzione: superati.
+- Test unitari: **119 superati**, inclusi cambio città, ritorno a Roma,
+  convalida delle nuove tappe, singolo conteggio d’uso e guasti del provider.
+- Browser: **75 casi superati** fra flussi, loader e destinazione in chat;
+  i 18 nuovi scenari coprono desktop, tablet e mobile.
+- Test Render: **5 superati**.
+- Prova con OpenAI reale: **5 casi superati**, con geocodifica e luoghi
+  simulati per isolare il riconoscimento di Torino, Parigi e Kyoto e le
+  richieste senza scelta della destinazione. Nessuna credenziale nei report.
+- Screenshot desktop e mobile del nuovo percorso: controllati visivamente.
+- Ricerca reale di Torino sul servizio pubblico: HTTP 200, coordinate della
+  città, 45 luoghi e 2 itinerari restituiti.
+
 # Loader dei risultati — 6 dicembre 2026
 
 Il caricamento è segnalato sopra la mappa e nella lista durante le ricerche

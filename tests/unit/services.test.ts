@@ -139,7 +139,7 @@ describe('assistente AI con provider simulato', () => {
   });
   it('accetta solo ID presenti nel catalogo e usa output strutturato', async () => {
     const { bind } = authenticated();
-    const fetch = vi.fn().mockResolvedValue(json({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ message: 'Ecco una passeggiata.', placeIds: ['pantheon', 'inventato', 'navona'] }) }] }] }));
+    const fetch = vi.fn().mockResolvedValue(json({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ message: 'Ecco una passeggiata.', placeIds: ['pantheon', 'inventato', 'navona'], destination: null }) }] }] }));
     vi.stubGlobal('fetch', fetch);
     const response = await chat(request('/api/chat', chatInput));
     expect(await response.json()).toEqual({ message: 'Ecco una passeggiata.', placeIds: ['pantheon', 'navona'] });
@@ -147,6 +147,69 @@ describe('assistente AI con provider simulato', () => {
     expect(body.store).toBe(false);
     expect(body.text.format).toMatchObject({ type: 'json_schema', strict: true });
     expect(bind.mock.calls[0][0]).toMatch(/^unit-user:\d{4}-\d{2}-\d{2}$/);
+  });
+  const guideReply = (result: unknown) => json({ output: [{ content: [{ type: 'output_text', text: JSON.stringify(result) }] }] });
+  it.each([
+    { requested: 'Torino', city: 'Torino', center: [45.07, 7.69] },
+    { requested: 'Parigi', city: 'Paris', center: [48.85, 2.35] },
+    { requested: 'Kyoto', city: 'Kyoto', center: [35.01, 135.77] },
+  ])('carica $requested e costruisce la risposta sui nuovi luoghi, consumando un solo messaggio', async ({ requested, city, center }) => {
+    const { bind } = authenticated();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(guideReply({ message: 'Cerco la città richiesta.', placeIds: ['pantheon'], destination: requested }))
+      .mockResolvedValueOnce(json({ features: [{ geometry: { coordinates: [center[1], center[0]] }, properties: { name: city } }] }))
+      .mockResolvedValueOnce(json({ elements: [{ type: 'node', id: 700, lat: center[0], lon: center[1], tags: { name: 'Museo locale', tourism: 'museum' } }] }))
+      .mockResolvedValueOnce(guideReply({ message: `Ecco il tuo percorso a ${city}.`, placeIds: ['osm-node-700', 'pantheon', 'inventato', 'osm-node-700'], destination: null }));
+    vi.stubGlobal('fetch', fetch);
+    const messages = [...chatInput.messages, { role: 'user', content: `Vorrei visitare ${requested}` }];
+    const response = await chat(request('/api/chat', { ...chatInput, messages, date: '2026-12-10', origin: [41.9, 12.49] }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      message: `Ecco il tuo percorso a ${city}.`, placeIds: ['osm-node-700'],
+      destination: { city, center, places: [{ id: 'osm-node-700' }], itineraries: [{ city }] },
+    });
+    expect(new URL(fetch.mock.calls[1][0]).searchParams.get('q')).toBe(requested);
+    const updated = JSON.parse(fetch.mock.calls[3][1].body);
+    expect(JSON.parse(updated.input[0].content)).toMatchObject({ city, origin: center, places: [{ id: 'osm-node-700' }], prefs: chatInput.prefs, date: '2026-12-10' });
+    expect(updated.input.slice(1)).toEqual(messages);
+    expect(bind).toHaveBeenCalledTimes(1);
+  });
+  it.each([null, ' ROMA '])('non cerca altre città quando destination è %s', async destination => {
+    authenticated();
+    const fetch = vi.fn().mockResolvedValue(guideReply({ message: 'Restiamo a Roma.', placeIds: ['pantheon'], destination }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await (await chat(request('/api/chat', chatInput))).json()).toEqual({ message: 'Restiamo a Roma.', placeIds: ['pantheon'] });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it('mantiene un errore esplicito quando la città richiesta non è trovata', async () => {
+    authenticated();
+    const fetch = vi.fn().mockResolvedValueOnce(guideReply({ message: 'Cerco la destinazione.', placeIds: [], destination: 'Inesistente' })).mockResolvedValueOnce(json({ features: [] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await chat(request('/api/chat', chatInput));
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'Non ho trovato questa città. Prova un altro nome.' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('non restituisce un cambio parziale se la seconda risposta AI fallisce', async () => {
+    authenticated();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(guideReply({ message: 'Torniamo a Roma.', placeIds: [], destination: 'Roma' }))
+      .mockResolvedValueOnce(json({ output: [] }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await chat(request('/api/chat', { ...chatInput, city: 'Torino' }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).not.toHaveProperty('destination');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('limita il cambio a una sola destinazione e scarta le tappe della città precedente', async () => {
+    authenticated();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(guideReply({ message: 'Torniamo a Roma.', placeIds: [], destination: 'Roma' }))
+      .mockResolvedValueOnce(guideReply({ message: 'Ecco la passeggiata.', placeIds: ['navona', 'torino-museo'], destination: 'Torino' }));
+    vi.stubGlobal('fetch', fetch);
+    const response = await chat(request('/api/chat', { ...chatInput, city: 'Torino' }));
+    expect(await response.json()).toMatchObject({ placeIds: ['navona'], destination: { city: 'Roma', center: romeCenter } });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
   it('gestisce una risposta del provider malformata', async () => {
     authenticated(); vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ output: [] })));

@@ -2,7 +2,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { itineraries, places, type Itinerary } from '../../app/data';
+import { itineraries, places, type Itinerary, type CityContext } from '../../app/data';
 
 const root = process.cwd();
 const testUser = { displayName: 'Giulia Test', email: 'giulia@example.test' };
@@ -21,7 +21,7 @@ export class AppHarness {
   failPlaces = false;
   areaRequests: number[][] = [];
   integratedReviews = false;
-  chatReplies: { message: string; placeIds: string[] }[] = [];
+  chatReplies: { message: string; placeIds: string[]; destination?: CityContext }[] = [];
   chatRequests: Record<string, unknown>[] = [];
   saved: Itinerary[] = [];
   profile = { name: 'Giulia Test', interest: 'culture' };

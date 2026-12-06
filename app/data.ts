@@ -1,5 +1,6 @@
 export type Place = { id: string; name: string; lat: number; lng: number; kind: 'culture'|'food'|'walk'; description: string; address: string; minutes: number; image?: string };
 export type Itinerary = { id: string; title: string; subtitle: string; category: 'culture'|'food'|'walk'; image: string; places: Place[]; duration: number; budget: string; city: string; date?: string; start?: [number, number] };
+export type CityContext = { city: string; center: [number, number]; places: Place[]; itineraries: Itinerary[] };
 export const romeCenter: [number,number] = [41.8955,12.4823];
 export const places: Place[] = [
  {id:'colosseum',name:'Colosseo',lat:41.89021,lng:12.49223,kind:'culture',description:'Il simbolo di Roma e uno degli anfiteatri più celebri al mondo. Fermati sul lato di Piazza del Colosseo per ammirarne le arcate. La visita interna richiede un biglietto e più tempo.',address:'Piazza del Colosseo',minutes:35,image:'/images/colosseum.jpg'},

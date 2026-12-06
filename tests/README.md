@@ -38,6 +38,11 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 
 ## Copertura
 
+- **Destinazione in chat:** il server carica città italiane e straniere prima
+  di selezionare le tappe, valida gli ID sul catalogo aggiornato e conta un
+  solo messaggio. Il browser verifica mappa, partenza, salvataggio e contesto
+  successivo, oltre a domande senza tappe, città non trovate e risposte tardive.
+
 - **Loader risultati:** risposte trattenute verificano che il caricamento resti
   visibile sulla mappa e nella lista fino alla risposta, termini su errore e
   riparta con la riprova. Comprende la ricerca città, i pin noti durante
