@@ -7,6 +7,8 @@ navigazione, eliminazione, errori dei moduli, tastiera e separazione degli accou
 
 - TypeScript ed ESLint sui nuovi test e configurazioni: superati.
 - Suite GUI: **129 casi superati**.
+- Interazioni della mappa sincronizzate con la fine delle animazioni; impulso
+  della rotella compatibile con la normalizzazione Leaflet su macOS e Linux.
 - Build Render e controlli API/GUI: **14 casi superati**, inclusi i 9 nuovi.
 - Report dedicati HTML/JSON e prove visive conservati; gli errori mantengono
   screenshot, video e trace.

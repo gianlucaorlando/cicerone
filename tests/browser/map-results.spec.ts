@@ -22,6 +22,7 @@ test('l’unzoom aggiunge nuovi luoghi e conserva quelli già visibili anche con
   for (let level = 0; level < 4; level++) {
     await page.getByRole('button', { name: 'Riduci mappa' }).click();
     await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (level + 1))).toBeLessThan(2);
+    await expect(page.locator('.map-canvas')).not.toHaveClass(/leaflet-zoom-anim/);
     await expect(page.locator('.custom-map-pin')).toHaveCount(15);
     await expect(page.locator('.map-results-list button')).toHaveCount(15);
     await expect(page.locator('.map-label')).toContainText('15 luoghi in questa zona');
@@ -36,6 +37,7 @@ test('l’unzoom aggiunge nuovi luoghi e conserva quelli già visibili anche con
   for (const [level, count] of [15, 15, 15, 12].entries()) {
     await page.getByRole('button', { name: 'Ingrandisci mappa' }).click();
     await expect.poll(async () => Math.abs(await separation() - initialSeparation / 2 ** (3 - level))).toBeLessThan(2);
+    await expect(page.locator('.map-canvas')).not.toHaveClass(/leaflet-zoom-anim/);
     await expect(page.locator('.custom-map-pin')).toHaveCount(count);
     await expect(page.locator('.map-results-list button')).toHaveCount(count);
   }
@@ -73,7 +75,9 @@ test('doppio clic, tastiera e rotella cercano nella nuova inquadratura', async (
   const keyboard = app.areaRequests[1];
   expect(keyboard[3] - keyboard[1]).toBeGreaterThan(zoomed[3] - zoomed[1]);
   await page.mouse.move(box.x + box.width * .85, box.y + box.height * .25);
-  await page.mouse.wheel(0, 250);
+  // Leaflet scales wheel deltas differently on macOS and Linux. A small input
+  // keeps this search test within the supported area on both platforms.
+  await page.mouse.wheel(0, 60);
   await expect.poll(() => app.areaRequests.length).toBe(3);
   const wheel = app.areaRequests[2];
   expect(wheel[3] - wheel[1]).toBeGreaterThan(keyboard[3] - keyboard[1]);
