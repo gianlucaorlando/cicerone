@@ -15,6 +15,7 @@
 .social-login:disabled{opacity:1;color:#74796e;background:#f3f3ee;border-color:#e0e3db;cursor:default}
 .social-login:disabled svg{opacity:.55}.social-login small{font-size:10px;font-weight:500;white-space:nowrap;margin-left:auto;border:1px solid #cbd0c5;border-radius:4px;padding:2px 4px}
 .social-note{display:block;font-size:11px;line-height:1.6;color:#565c53;margin-top:10px}
+.login-card .login-privacy{font-size:12px;line-height:1.7;color:#565c53;margin-top:14px}.login-privacy a{text-decoration:underline;text-underline-offset:3px}
 .login-divider{display:flex;align-items:center;gap:12px;margin:24px 0 0;color:#565c53;font-size:12px}
 .login-divider:before,.login-divider:after{content:'';height:1px;flex:1;background:#d9ddd3}
 @media(max-width:440px){.login-card{padding:26px 22px}.login-card h1{font-size:28px}.login-page{padding:18px 14px}}

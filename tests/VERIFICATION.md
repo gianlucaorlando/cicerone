@@ -1,3 +1,20 @@
+# Pubblicazione Google e informative — 6 dicembre 2026
+
+Le pagine pubbliche `/privacy` e `/termini` descrivono i dati realmente usati,
+i contatti del gestore e le funzioni del servizio. Sono collegate dalla guida
+e dall’accesso. L’informativa distingue i dati Google dai messaggi inviati alla
+guida AI e descrive cookie, posizione e servizi esterni.
+
+- TypeScript e build di produzione: superati.
+- Test unitari: **111 superati**.
+- Test del build Render: **5 superati**, inclusa navigazione fra accesso,
+  privacy e condizioni, assenza di overflow mobile e controlli Axe.
+- Screenshot mobile dell’informativa: controllato visivamente.
+
+La configurazione del provider richiede un client Google per applicazione web
+con il solo callback pubblico Render e gli ambiti `openid`, `email`, `profile`.
+Le credenziali restano nell’Environment server, fuori dal repository.
+
 # Accessi social — 6 dicembre 2026
 
 Predisposti Google, Apple, Facebook e Instagram professionale nel runtime
@@ -12,9 +29,10 @@ Render, con creazione e recupero degli account e sessioni Cicerone esistenti.
 I provider sono simulati nei test; gli ID token Google e Apple usano vere
 firme con chiavi generate solo per la suite. Sono verificati firma,
 destinatario, emittente, scadenza, nonce, PKCE, binding al browser e stati
-monouso. Le credenziali dei provider non sono presenti sul servizio Render:
-i pulsanti restano indicati come «Presto» e il login reale esterno non è
-ancora attivato o verificato. Instagram supporta solo Business e Creator.
+monouso. In questa prima verifica le credenziali dei provider non erano presenti
+sul servizio Render: i pulsanti erano indicati come «Presto» e il login reale
+esterno non era ancora attivato o verificato. Instagram supporta solo Business
+e Creator.
 
 # Lista dei punti visibili — 6 dicembre 2026
 

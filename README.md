@@ -35,6 +35,11 @@ solo se sono presenti tutte le sue credenziali server; altrimenti il pulsante
 mostra «Presto» e il suo endpoint non avvia un’autenticazione incompleta.
 Non occorre modificare o ricompilare il codice quando si aggiungono le credenziali.
 
+Le pagine pubbliche `/privacy` e `/termini` sono collegate dalla guida e dalla
+pagina di accesso; descrivono i dati realmente usati e il contatto del gestore.
+Per il login Google di produzione usare soltanto il callback Render indicato
+qui sotto, senza callback locali o permessi relativi a Gmail, Drive e contatti.
+
 Nelle console dei provider registrare **esattamente** questi URL di ritorno:
 
 | Provider | URL di ritorno | Variabili Environment su Render |

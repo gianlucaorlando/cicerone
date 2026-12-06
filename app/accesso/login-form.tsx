@@ -47,6 +47,7 @@ export default function LoginForm({ enabledProviders, initialError }: { enabledP
         : <button key={provider} className={`social-login ${provider}`} type="button" disabled><ProviderIcon provider={provider}/><span>Continua con {providerNames[provider]}</span><small>Presto</small></button>)}
     </div>
     <small className="social-note">Instagram è disponibile solo per account Business o Creator.</small>
+    <p className="login-privacy">Usiamo i dati di accesso per il tuo account e i tuoi itinerari. <Link href="/privacy">Privacy</Link> · <Link href="/termini">Condizioni d’uso</Link></p>
     <div className="login-divider"><span>oppure usa il tuo username</span></div>
     {error && <p className="login-error" role="alert">{error}</p>}
     <form onSubmit={submit}>

@@ -92,3 +92,19 @@ test('accessi social non configurati, errori comprensibili e layout su telefono 
     await expect(page.locator('.login-error')).toHaveText('Non è stato possibile completare l’accesso. Riprova oppure usa username e password.');
   }
 });
+
+test('privacy e condizioni sono pubbliche, collegate dall’accesso e leggibili su mobile', async ({ page, request }, info) => {
+  for (const path of ['/privacy', '/termini']) expect((await request.get(path)).status()).toBe(200);
+  await page.goto('/accesso');
+  await page.getByRole('link', { name: 'Privacy', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Informativa privacy', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'gianluca.orlando@gmail.com' })).toHaveAttribute('href', 'mailto:gianluca.orlando@gmail.com');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath('privacy-mobile.png'), fullPage: true });
+  await page.getByRole('link', { name: 'Condizioni d’uso', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Condizioni d’uso', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Accedi', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Bentornato, esploratore.' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

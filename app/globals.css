@@ -54,3 +54,5 @@
 .area-message{font-size:14px;line-height:1.6;color:var(--muted);margin-top:12px}
 .area-message>svg{display:inline-block;vertical-align:middle;margin-right:7px}
 .area-message .text-button{margin-left:5px}
+
+.pane-footer{flex-wrap:wrap}.pane-footer .footer-links{display:flex;flex-wrap:wrap;gap:12px;margin-left:auto}.pane-footer .footer-links a{margin-left:0}

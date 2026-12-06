@@ -1,0 +1,8 @@
+.information-page{min-height:100dvh;background:#f7f5ef;padding:32px 18px;color:#252825}
+.information-card{max-width:760px;margin:0 auto;background:#fcfcfa;border:1px solid #e8eae5;border-radius:20px;padding:38px}
+.information-brand{display:inline-block;font-family:Manrope,sans-serif;font-weight:800;font-size:30px;letter-spacing:-1.3px;margin-bottom:28px}.information-brand span{color:#ec672f}
+.information-card h1{font-family:Manrope,sans-serif;font-size:32px;line-height:1.2;letter-spacing:-1px}
+.information-card h2{font-size:19px;line-height:1.4;margin:28px 0 10px}.information-card p,.information-card li{font-size:15px;line-height:1.8}.information-card p+p{margin-top:12px}.information-card ul{padding-left:22px;margin:10px 0}
+.information-card a:not(.information-brand){color:#a8441c;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.information-date{color:#62685f;margin:12px 0 24px}
+.information-nav{display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid #dfe3d8;margin-top:30px;padding-top:20px;font-size:14px}
+@media(max-width:500px){.information-card{padding:26px 22px}.information-card h1{font-size:28px}}
