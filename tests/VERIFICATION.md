@@ -1,3 +1,17 @@
+# Loader dei risultati — 6 dicembre 2026
+
+Il caricamento è segnalato sopra la mappa e nella lista durante le ricerche
+per area e città. I punti già disponibili restano consultabili; la risposta
+o l’errore terminano l’attesa e «Riprova» riattiva il loader.
+
+- TypeScript e build di produzione: superati.
+- Browser: **39 casi superati** su desktop, tablet e mobile, inclusi 9 casi
+  dedicati a caricamento, errore, riprova e ricerca città.
+- Test Render: **5 superati**.
+- Controlli Axe durante il caricamento: superati.
+- Screenshot desktop e mobile: controllati visivamente.
+- ESLint sul nuovo file di test e controllo del diff: superati.
+
 # Predisposizione Apple e Meta — 6 dicembre 2026
 
 L’informativa descrive anche i dati richiesti da Apple, Facebook e Instagram.

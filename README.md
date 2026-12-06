@@ -172,6 +172,13 @@ In caso di guasto viene interrogata anche l’istanza europea di
 regionale non viene considerata conferma dell’assenza di luoghi altrove. Le richieste precedenti vengono annullate e
 le risposte superate non possono sostituire la vista attuale.
 
+Durante una ricerca compare un loader con «Caricamento risultati…» sopra la
+mappa e un riquadro di caricamento nella lista. È visibile anche con la guida
+chiusa e durante la ricerca di una città. I luoghi già disponibili restano
+consultabili; il loader termina quando arriva la risposta o un errore e riparte
+premendo «Riprova». Il movimento della rotella rispetta la preferenza di sistema
+per animazioni ridotte; un messaggio di stato segnala l’attesa ai lettori schermo.
+
 Il server valida e limita l’area, restituisce fino a 120 luoghi del provider e
 mantiene i dettagli curati di Roma per i duplicati vicini. Il browser conserva
 fino a 500 luoghi scoperti durante l’esplorazione. Se la ricerca fallisce,

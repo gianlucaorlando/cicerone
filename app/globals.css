@@ -56,3 +56,6 @@
 .area-message .text-button{margin-left:5px}
 
 .pane-footer{flex-wrap:wrap}.pane-footer .footer-links{display:flex;flex-wrap:wrap;gap:12px;margin-left:auto}.pane-footer .footer-links a{margin-left:0}
+
+.map-label.is-loading{background:#fff8f1;color:#9e451d;outline:1px solid #efcbb4;font-weight:600}.map-label.is-loading>svg{color:#c14e20}
+.results-loading{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px;border:1px solid #efcbb4;border-radius:12px;background:#fff8f1;color:#9e451d}.results-loading>svg{flex-shrink:0}.results-loading strong{display:block;font-size:14px;line-height:1.5}.results-loading span{display:block;font-size:12px;line-height:1.6;margin-top:2px;color:#6b6257}

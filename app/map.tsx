@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Crosshair, Layers, MapPin, Minus, Plus } from 'lucide-react';
+import { Crosshair, Layers, LoaderCircle, MapPin, Minus, Plus } from 'lucide-react';
 import type { Place, Itinerary } from './data';
 import type { MapBounds } from './map-results';
 declare global { interface Window { L: any; } }
@@ -139,7 +139,11 @@ export default function CityMap({ center, origin, places, route, onPlace, onLoca
   return <section className="map-pane" aria-label="Mappa interattiva delle tappe">
     <div ref={element} className="map-canvas" />
     {error && <div className="map-error"><MapPin /><p>La mappa non è raggiungibile.</p><button onClick={() => window.location.reload()}>Riprova</button></div>}
-    <div className="map-label" aria-live="polite" aria-busy={searching && !route}><MapPin size={16} /><span>{route ? 'Il tuo itinerario' : `${places.length} ${places.length === 1 ? 'luogo' : 'luoghi'} in questa zona`}</span></div>
+    <div className={`map-label${searching ? ' is-loading' : ''}`} aria-live="polite" aria-busy={searching}>
+      {searching ? <LoaderCircle className="spin" size={18} aria-hidden="true"/> : <MapPin size={16} aria-hidden="true"/>}
+      <span>{searching ? 'Caricamento risultati…' : route ? 'Il tuo itinerario' : `${places.length} ${places.length === 1 ? 'luogo' : 'luoghi'} in questa zona`}</span>
+    </div>
+    {searching && <span className="sr-only" role="status">Caricamento dei risultati della mappa.</span>}
     <div className="map-buttons"><button aria-label="Ingrandisci mappa" onClick={() => zoom(1)}><Plus size={21} /></button><button aria-label="Riduci mappa" onClick={() => zoom(-1)}><Minus size={21} /></button><button aria-label="Usa la mia posizione" onClick={onLocate}><Crosshair size={21} /></button></div>
     <div className="map-legend"><span><i className="culture" /> Cultura</span><span><i className="food" /> Sapori</span><span><i className="walk" /> Passeggiate</span></div>
     {route && <div className="map-route-card"><span className="route-card-icon"><Layers size={22} /></span><div><strong>{route.title}</strong><small>{route.places.length} tappe · {routed ? 'Percorso pedonale' : 'Collegamento indicativo tra tappe'}</small></div><span className="route-count">{route.places.length}</span></div>}
