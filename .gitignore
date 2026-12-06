@@ -15,6 +15,9 @@
 /playwright-report/
 /test-results/
 /test-results-render/
+/test-results-gui/
+/playwright-report-gui/
+/playwright-report-render/
 
 # next.js
 /.next/

@@ -114,10 +114,14 @@ Per scalare su più istanze occorre un database esterno.
 Riferimenti: [prezzi](https://render.com/pricing.md),
 [dischi persistenti](https://render.com/docs/disks.md).
 
-Prima del deploy eseguire `npm run typecheck`, `npm run test:unit` e
-`npm run test:render`. Quest’ultimo verifica il build Node di produzione, account,
-sessioni, isolamento dei dati e accesso mobile su un database temporaneo separato.
-GitHub Actions esegue gli stessi controlli su Linux e Node 24.
+Prima del deploy eseguire `npm run typecheck`, `npm run test:unit`,
+`npm run test:gui` e `npm run test:render`. Le prove GUI fanno clic, compilano
+campi, usano la tastiera e verificano i flussi su desktop, tablet e mobile.
+Il build Render verifica anche registrazione, login e persistenza dei viaggi
+con account e SQLite reali su un database temporaneo separato.
+GitHub Actions esegue questi controlli a ogni push e pull request; report,
+screenshot, video e trace degli errori sono disponibili negli artifact per 7 giorni.
+Report locali: `npm run test:gui:report` e `npm run test:render:report`.
 I dati D1 già pubblicati su Sites non vengono trasferiti automaticamente: l’istanza
 Render parte con un database nuovo.
 

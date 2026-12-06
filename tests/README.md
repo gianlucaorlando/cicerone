@@ -26,6 +26,10 @@ rimossi al termine. Un server già presente su 5180 causa un errore, senza riuso
 | `npm run typecheck` | Tipi TypeScript di applicazione e test |
 | `npm run test:unit` | Logica itinerari, autenticazione, validazione e servizi |
 | `npm run test:unit:watch` | Test del codice durante lo sviluppo |
+| `npm run test:gui` | Interazioni GUI su desktop, tablet e mobile, senza confronti grafici dipendenti dal sistema operativo |
+| `npm run test:gui:report` | Apre il report delle interazioni GUI |
+| `npm run test:render` | Build Next.js, API e percorsi GUI con account, cookie e SQLite reali locali |
+| `npm run test:render:report` | Apre il report del build Render, inclusi i percorsi utente |
 | `npm run test:flows` | Flussi, accessibilità e API reali locali |
 | `npm run test:journeys` | Sei interazioni complete su desktop, tablet e mobile, con video |
 | `npm run test:map` | Zoom, trascinamento, filtri, nuove ricerche e risposte fuori ordine |
@@ -37,6 +41,15 @@ Un singolo caso si può eseguire con `npx playwright test -g "questionario"`.
 Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 
 ## Copertura
+
+- **GUI con account Render reali locali:** registrazione dalla pagina principale,
+  modifica del profilo, pianificazione e questionario, salvataggio, ricaricamento,
+  logout, nuovo login, navigazione ed eliminazione persistente. Altri casi
+  verificano gli errori di registrazione e login, Invio/Escape e ritorno del
+  focus, oltre alla separazione di due account con lo stesso itinerario.
+  I tre percorsi sono ripetuti su desktop, tablet e mobile: **9 nuovi casi**.
+  Gli endpoint di account, sessioni, profili e itinerari usano il vero server
+  Next.js e SQLite temporaneo; non sono risposte simulate.
 
 - **Destinazione in chat:** il server carica città italiane e straniere prima
   di selezionare le tappe, valida gli ID sul catalogo aggiornato e conta un
@@ -100,6 +113,15 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 
 ## Screenshot e report
 
+GitHub esegue `test:gui` e `test:render` a ogni push su `main` e pull request.
+Entrambi devono passare prima della pubblicazione automatica su Render.
+I report HTML/JSON, le schermate, i video e i trace degli errori vengono salvati
+come artifact `browser-gui-report` e `render-gui-report` per 7 giorni, anche
+quando un test fallisce. I report locali dedicati sono in
+`playwright-report-gui/index.html` e `playwright-report-render/index.html`.
+La suite GUI automatica esclude soltanto i confronti con PNG approvati per
+macOS; `test:visual` resta il comando per quei confronti locali.
+
 Gli screenshot approvati sono versionati in `tests/browser/visual.spec.ts-snapshots/`.
 La suite ordinaria **non crea o aggiorna** i riferimenti. Quando un cambiamento
 grafico è intenzionale:
@@ -130,6 +152,12 @@ principali **anche quando passano**, con i passaggi nominati nel report.
 Le sessioni aggiuntive hanno un proprio video allegato al medesimo caso.
 
 ## Confini della verifica
+
+I nuovi percorsi GUI del build Render creano account di prova e sessioni vere
+nel database SQLite `.sites-runtime/render-test-*`, eliminato a fine suite.
+I dati online e il database di sviluppo non vengono usati. Leaflet, font,
+ricerca città, routing, AI e recensioni restano controllati localmente; i login
+Google, Apple, Facebook e Instagram non vengono eseguiti sui provider reali.
 
 I flussi brevi e i confronti grafici usano fixture per sessione, città, salvataggi,
 AI, routing e recensioni. Le interazioni complete usano invece sessione, profilo

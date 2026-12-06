@@ -10,6 +10,7 @@ export class AppHarness {
   readonly page: Page;
   authenticated = false;
   liveBackend = false;
+  nativeAccounts = false;
   userId = `journey-${randomUUID()}`;
   user = { ...testUser };
   ai = false;
@@ -78,6 +79,8 @@ export class AppHarness {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       const fulfill = (data: unknown, status = 200) => route.fulfill({ json: data, status });
+      // Native Render tests exercise password auth, cookies and SQLite directly.
+      if (this.nativeAccounts && ['/api/auth', '/api/session', '/api/profile', '/api/itineraries'].includes(path)) return route.continue();
       if (this.liveBackend && ['/api/session', '/api/profile', '/api/itineraries'].includes(path)) {
         if (path === '/api/itineraries' && req.method() === 'POST' && this.failSave) return fulfill({ error: 'Salvataggio non riuscito. Il percorso è ancora aperto: riprova.' }, 503);
         if (path === '/api/itineraries' && req.method() === 'DELETE' && this.failDelete) return fulfill({ error: 'Impossibile rimuovere il percorso. Riprova.' }, 503);

@@ -1,3 +1,22 @@
+# Test GUI automatici con interazioni utente — 6 dicembre 2026
+
+Aggiunti nove casi al build Render: tre percorsi su desktop, tablet e mobile
+con registrazione, login e cookie reali e persistenza SQLite. Coprono profilo,
+questionario, pianificazione, salvataggio, ricaricamento, nuovo accesso,
+navigazione, eliminazione, errori dei moduli, tastiera e separazione degli account.
+
+- TypeScript ed ESLint sui nuovi test e configurazioni: superati.
+- Suite GUI: **129 casi superati**.
+- Build Render e controlli API/GUI: **14 casi superati**, inclusi i 9 nuovi.
+- Report dedicati HTML/JSON e prove visive conservati; gli errori mantengono
+  screenshot, video e trace.
+- GitHub esegue entrambe le suite a ogni push su `main` e pull request, con
+  artifact conservati per 7 giorni. I riferimenti PNG macOS restano nella
+  suite grafica locale separata dai controlli GUI Linux.
+
+Account e dati sono creati soltanto nei database temporanei locali. I servizi
+esterni e il login social restano simulati, senza chiavi reali.
+
 # Destinazione richiesta in chat — 6 dicembre 2026
 
 La chat carica la città richiesta prima di scegliere le tappe. La nuova

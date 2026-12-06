@@ -1,5 +1,24 @@
 # Interazioni complete simulate
 
+## Percorsi GUI sul build Render
+
+`npm run test:render` comprende anche tre percorsi con registrazione e login
+tramite l’interfaccia, ripetuti su desktop, tablet e mobile: **9 casi**.
+Account, cookie, profilo e itinerari passano dal vero server Next.js e dal
+database SQLite di test. Non si inseriscono identità sintetiche negli header.
+
+| Scenario | Interazioni | Risultato verificato |
+| --- | --- | --- |
+| Viaggio persistente | Registrazione → profilo → pianificazione → questionario gastronomico → salva → ricarica → logout → login → apri → naviga → elimina → ricarica | Nome, preferenza, data e tappe persistono; la navigazione parte dalle coordinate salvate; la cancellazione persiste |
+| Errori e tastiera | Password di conferma diversa → correzione con Invio → logout → password errata → nuovo tentativo con Invio → profilo → Escape | Gli errori sono visibili, lo username resta disponibile e il focus torna al pulsante del profilo |
+| Due account | Primo account salva → secondo account parte vuoto e salva lo stesso percorso → primo elimina → secondo riapre | Login e logout cambiano realmente identità; eliminare un viaggio non modifica quello dell’altro account |
+
+I report si aprono con `npm run test:render:report`; i passaggi hanno nomi
+leggibili e i fallimenti conservano screenshot, video e trace. In CI vengono
+caricati nell’artifact `render-gui-report`.
+
+## Percorsi GUI sul Worker
+
 La suite `tests/browser/journeys.spec.ts` esegue ciascuna storia su desktop
 1366×900, tablet 820×1180 e mobile 390×844: **18 simulazioni complete**.
 I test fanno clic, compilano campi e dialogano con la guida attraverso il browser.
