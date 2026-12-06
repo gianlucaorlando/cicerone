@@ -1,6 +1,6 @@
 # Suite di test Cicerone
 
-[Esito dell’ultima verifica completa](VERIFICATION.md): 203 casi superati.
+[Esiti delle verifiche](VERIFICATION.md).
 
 ## Esecuzione
 
@@ -37,6 +37,15 @@ Un singolo caso si può eseguire con `npx playwright test -g "questionario"`.
 Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 
 ## Copertura
+
+- **Accessi social Render:** test unitari con token firmati da chiavi generate
+  per la suite, scambio e risposte dei provider simulati. Verificano Google,
+  Apple (POST), Facebook e Instagram professionale, firma e claim degli ID
+  token, PKCE, associazione del browser, scadenza e riutilizzo dello stato,
+  conservazione di profili e itinerari e separazione fra provider. I test del
+  build Render controllano anche pulsanti disabilitati senza credenziali,
+  messaggi di errore, accessibilità e layout mobile/desktop. Nessun login
+  reale ai provider esterni è verificato senza app e credenziali configurate.
 
 - **Codice:** distanze geografiche, ordinamento dalla partenza, durata, ritmo,
   budget, immutabilità del catalogo, ID distinti; header di identità, decodifica

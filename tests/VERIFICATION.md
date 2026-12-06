@@ -1,3 +1,21 @@
+# Accessi social — 6 dicembre 2026
+
+Predisposti Google, Apple, Facebook e Instagram professionale nel runtime
+Render, con creazione e recupero degli account e sessioni Cicerone esistenti.
+
+- TypeScript e build di produzione: superati.
+- Test unitari: **111 superati**, inclusi 15 casi di accesso social.
+- Test del build Render: **4 superati**, inclusi layout mobile/desktop,
+  accessibilità, provider senza credenziali e messaggi di errore.
+- Screenshot della pagina di accesso mobile: controllato visivamente.
+
+I provider sono simulati nei test; gli ID token Google e Apple usano vere
+firme con chiavi generate solo per la suite. Sono verificati firma,
+destinatario, emittente, scadenza, nonce, PKCE, binding al browser e stati
+monouso. Le credenziali dei provider non sono presenti sul servizio Render:
+i pulsanti restano indicati come «Presto» e il login reale esterno non è
+ancora attivato o verificato. Instagram supporta solo Business e Creator.
+
 # Lista dei punti visibili — 6 dicembre 2026
 
 La lista e il conteggio escludono sia i punti fuori inquadratura sia quelli

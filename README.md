@@ -18,7 +18,8 @@ Il server ascolta su `0.0.0.0` e sulla porta `PORT` (3000 in locale).
 una sola volta all’avvio del database, nel processo runtime che accede al disco.
 Non vengono eseguite durante il build.
 
-Su Render l’accesso usa **username e password** con registrazione su `/accesso`.
+Su Render l’accesso usa **username e password**, oppure Google, Apple, Facebook
+e Instagram professionale quando configurati, con registrazione su `/accesso`.
 Gli username sono univoci, senza distinzione fra maiuscole e minuscole; le password
 richiedono almeno 12 caratteri e sono conservate con PBKDF2 SHA-256, 600.000
 iterazioni e salt casuale. Le sessioni durano 30 giorni; il database conserva solo
@@ -26,6 +27,66 @@ il digest del token. Cookie HttpOnly/SameSite, Secure su HTTPS; logout con revoc
 server, verifica dell’origine e limiti persistenti ai tentativi di accesso.
 Gli header di identità Sites non autenticano richieste sul server Node pubblico.
 Il recupero autonomo di una password dimenticata non è ancora disponibile.
+
+### Accesso con Google, Apple, Facebook e Instagram
+
+I quattro pulsanti sono su `/accesso`. Un provider viene abilitato a runtime
+solo se sono presenti tutte le sue credenziali server; altrimenti il pulsante
+mostra «Presto» e il suo endpoint non avvia un’autenticazione incompleta.
+Non occorre modificare o ricompilare il codice quando si aggiungono le credenziali.
+
+Nelle console dei provider registrare **esattamente** questi URL di ritorno:
+
+| Provider | URL di ritorno | Variabili Environment su Render |
+| --- | --- | --- |
+| Google | `https://cicerone-i6g0.onrender.com/api/auth/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Apple | `https://cicerone-i6g0.onrender.com/api/auth/apple/callback` | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` |
+| Facebook | `https://cicerone-i6g0.onrender.com/api/auth/facebook/callback` | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` |
+| Instagram | `https://cicerone-i6g0.onrender.com/api/auth/instagram/callback` | `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET` |
+
+- **Google:** creare un client OAuth per applicazione web e configurare il
+  consenso per gli utenti esterni. In modalità Testing possono accedere solo
+  gli utenti di prova autorizzati. Sono richiesti `openid email profile`.
+  [Configurazione ufficiale](https://developers.google.com/identity/openid-connect/openid-connect).
+- **Apple:** servono un account Apple Developer, un App ID principale con
+  Sign in with Apple, un Services ID per il sito e una chiave privata `.p8`.
+  `APPLE_CLIENT_ID` è il Services ID; registrare il dominio
+  `cicerone-i6g0.onrender.com` e il relativo URL di ritorno. Incollare il PEM
+  completo in `APPLE_PRIVATE_KEY` solo nell’Environment server; sono accettati
+  newline reali o `\n` letterali. Il client secret ES256 viene generato sul
+  server a ogni scambio e dura cinque minuti. L’accesso Apple richiede HTTPS.
+  [Configurazione ufficiale](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web).
+- **Facebook:** creare l’app Meta, aggiungere Facebook Login per il web e
+  registrare il callback. Viene richiesto solo `public_profile`, senza email,
+  pagine o pubblicazione di contenuti. Per utenti esterni occorre completare
+  i requisiti della console e abilitare la modalità Live; Meta richiede anche
+  un’informativa privacy e istruzioni o callback per l’eliminazione dei dati,
+  da predisporre prima del lancio del provider.
+  [Flusso ufficiale](https://developers.facebook.com/documentation/facebook-login/guides/advanced/manual-flow).
+- **Instagram:** usare il prodotto Instagram API con Instagram Login, con
+  i suoi **Instagram App ID e Instagram App Secret**. Non confonderli con
+  l’ID e il segreto di Facebook Login. L’accesso richiede
+  `instagram_business_basic`, un account **Business o Creator** e Advanced
+  Access per account esterni a quelli amministrati dall’app. Gli account
+  personali non sono supportati da questo prodotto Meta.
+  [Requisiti ufficiali](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login).
+
+Se si cambia dominio, aggiornare tutti i callback nelle console e `APP_ORIGIN`.
+Inserire i segreti soltanto nell’Environment di Render, mai in chat, nel
+repository o in variabili `NEXT_PUBLIC_*`.
+
+Il primo accesso crea un account Cicerone e un profilo; i successivi ritrovano
+lo stesso account tramite la coppia provider/ID stabile, anche se cambia il nome.
+Nome e preferenze già modificati dall’utente vengono conservati. Provider diversi
+e account username/password restano distinti: non vengono collegati in base
+alla sola email. Non è ancora disponibile il collegamento manuale di account.
+I token dei provider non vengono conservati. Google e Apple verificano firma,
+emittente, destinatario, scadenza e nonce degli ID token. I callback richiedono
+uno stato casuale monouso associato a un cookie HttpOnly del browser, con
+scadenza di dieci minuti; Google usa anche PKCE. Il callback POST di Apple usa
+un cookie temporaneo SameSite=None/Secure, mentre la sessione Cicerone mantiene
+SameSite=Lax. Le identità e gli stati temporanei usano la migrazione SQLite
+`server/migrations/0002_social_auth.sql`.
 
 `SQLITE_PATH` deve restare `/var/data/cicerone.sqlite` sul servizio Render.
 `APP_ORIGIN` è facoltativo: senza dominio personalizzato viene usato

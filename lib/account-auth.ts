@@ -19,11 +19,14 @@ export function sessionToken(cookie: string | null) {
 export async function sessionUser(cookie: string | null) {
   const token = sessionToken(cookie);
   if (!token) return null;
-  const account = await database().prepare(`SELECT accounts.id, accounts.username, accounts.name
+  const account = await database().prepare(`SELECT accounts.id, accounts.username, accounts.name,
+      auth_identities.provider, auth_identities.email
     FROM auth_sessions JOIN accounts ON accounts.id = auth_sessions.user_id
+    LEFT JOIN auth_identities ON auth_identities.user_id = accounts.id
     WHERE token_hash = ? AND expires_at > ?`).bind(await digest(token), Date.now())
-    .first<{ id: string; username: string; name: string }>();
-  return account ? { userId: account.id, username: account.username, email: '', displayName: account.name, fullName: account.name } : null;
+    .first<{ id: string; username: string; name: string; provider: string | null; email: string | null }>();
+  return account ? { userId: account.id, username: account.provider ? undefined : account.username,
+    email: account.email || '', displayName: account.name, fullName: account.name } : null;
 }
 
 export async function revokeSession(cookie: string | null) {

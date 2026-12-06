@@ -1,5 +1,6 @@
 import { test, expect, type APIRequest } from '@playwright/test';
 import { itineraries } from '../../app/data';
+import AxeBuilder from '@axe-core/playwright';
 
 const password = 'test-only-passphrase-2026';
 async function account(api: APIRequest) {
@@ -43,7 +44,7 @@ test('registrazione e sessioni reali isolano i dati, impediscono scritture ester
 test('mobile crea un account e ritrova il profilo dopo un nuovo accesso', async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Accedi', exact: true }).click();
-  await page.getByRole('link', { name: 'Accedi con username e password', exact: true }).click();
+  await page.getByRole('link', { name: 'Accedi a Cicerone', exact: true }).click();
   await expect(page).toHaveURL(/\/accesso$/);
   await page.screenshot({ path: info.outputPath('login-mobile.png'), fullPage: true });
   await page.getByRole('button', { name: 'Non hai un account? Registrati' }).click();
@@ -64,4 +65,30 @@ test('mobile crea un account e ritrova il profilo dopo un nuovo accesso', async 
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Accedi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Il mio profilo', exact: true })).toBeVisible();
+});
+
+test('accessi social non configurati, errori comprensibili e layout su telefono e desktop', async ({ page, request }, info) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/accesso');
+    for (const name of ['Google', 'Apple', 'Facebook', 'Instagram professionale']) {
+      await expect(page.getByRole('button', { name: `Continua con ${name} Presto`, exact: true })).toBeDisabled();
+    }
+    await expect(page.getByText('Instagram è disponibile solo per account Business o Creator.')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`social-login-${viewport.width}.png`), fullPage: true });
+  }
+  for (const provider of ['google', 'apple', 'facebook', 'instagram']) {
+    const response = await request.get(`/api/auth/${provider}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(303);
+    expect(response.headers().location).toBe('http://127.0.0.1:5181/accesso?social_error=unavailable');
+  }
+  expect((await request.get('/api/auth/unknown')).status()).toBe(404);
+  await page.goto('/accesso?social_error=expired');
+  await expect(page.locator('.login-error')).toHaveText('La richiesta di accesso è scaduta. Riprova dal pulsante qui sotto.');
+  for (const invalid of ['private-provider-error', 'constructor', '__proto__']) {
+    await page.goto(`/accesso?social_error=${invalid}`);
+    await expect(page.locator('.login-error')).toHaveText('Non è stato possibile completare l’accesso. Riprova oppure usa username e password.');
+  }
 });
