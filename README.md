@@ -164,6 +164,10 @@ risolta; la conversazione resta visibile. Un riferimento ambiguo chiede una
 precisazione. La ricerca e la risposta aggiornata consumano un solo messaggio
 del limite giornaliero. Se la città non viene trovata, la vista corrente resta
 disponibile e il testo può essere corretto e inviato di nuovo.
+Se la città è trovata ma il servizio dei luoghi non risponde, la mappa si sposta
+comunque sulla destinazione e offre «Riprova». Il recupero ripopola punti e
+itinerari nella nuova città; non vengono proposte tappe della città precedente.
+Anche un errore della seconda risposta AI mantiene la destinazione risolta.
 
 Zoom e spostamenti aggiornano pin, conteggio, lista dei luoghi e proposte di
 itinerari nell’area inquadrata, rispettando il filtro per interesse. Allargando

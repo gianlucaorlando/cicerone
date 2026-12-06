@@ -42,6 +42,8 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
   di selezionare le tappe, valida gli ID sul catalogo aggiornato e conta un
   solo messaggio. Il browser verifica mappa, partenza, salvataggio e contesto
   successivo, oltre a domande senza tappe, città non trovate e risposte tardive.
+  Include il cambio città durante un guasto dei luoghi, il recupero con
+  «Riprova» e il questionario senza un catalogo disponibile.
 
 - **Loader risultati:** risposte trattenute verificano che il caricamento resti
   visibile sulla mappa e nella lista fino alla risposta, termini su errore e

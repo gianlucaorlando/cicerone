@@ -64,7 +64,12 @@ export async function POST(request: Request) {
       if (!response.ok) return response;
       destination = await response.json() as CityContext;
       input = { ...input, city: destination.city, places: destination.places, origin: destination.center };
-      result = await askGuide(input, true);
+      if (!destination.places.length) {
+        result = { message: `Ecco la mappa di ${destination.city}. ${destination.available === false ? 'Non riesco a caricare i luoghi al momento: usa Riprova nella lista per cercarli di nuovo.' : 'Non ho trovato luoghi in questa zona. Puoi allargare o spostare la mappa.'}`, placeIds: [], destination: null };
+      } else {
+        try { result = await askGuide(input, true); }
+        catch { result = { message: `Ecco la mappa di ${destination.city} con i luoghi disponibili. Non riesco a creare il percorso al momento: riprova tra poco o usa le domande guidate.`, placeIds: [], destination: null }; }
+      }
     }
     const placeIds = [...new Set(result.placeIds)].filter(id => input.places.some(place => place.id === id)).slice(0, 7);
     return Response.json({ message: result.message, placeIds, ...(destination ? { destination } : {}) }, { headers: { 'Cache-Control': 'no-store' } });

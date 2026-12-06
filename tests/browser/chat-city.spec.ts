@@ -57,6 +57,46 @@ test('una destinazione non trovata conserva la città e il messaggio da riprovar
   await expect(page.getByLabel('Messaggio per Cicerone')).toHaveValue('Vorrei visitare Inesistente');
 });
 
+test('sposta la città durante un guasto dei luoghi e recupera pin e itinerari con Riprova', async ({ app, page }) => {
+  app.authenticated = true; app.ai = true;
+  app.chatReplies = [{ message: 'Ecco la mappa di Torino. Riprova la ricerca dei luoghi.', placeIds: [], destination: { ...torino, places: [], itineraries: [], available: false } }];
+  await app.goto(); await app.showGuide();
+  await page.getByLabel('Messaggio per Cicerone').fill('Torino');
+  await page.getByRole('button', { name: 'Invia messaggio' }).click();
+  await expect(page.locator('.destination')).toHaveText('Torino');
+  await expect(page.locator('.map-results')).toContainText('Non riesco a caricare i luoghi di questa città');
+  let bbox: number[] = [];
+  await page.route('**/api/places**', async route => {
+    bbox = new URL(route.request().url()).searchParams.get('bbox')!.split(',').map(Number);
+    await route.fulfill({ json: { places: torino.places, available: true } });
+  });
+  await page.locator('.map-results').getByRole('button', { name: 'Riprova', exact: true }).click();
+  await expect.poll(() => bbox.length).toBe(4);
+  await expect(page.locator('.map-results')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.map-results')).not.toContainText('Non riesco a caricare');
+  expect(bbox[0]).toBeGreaterThan(44.9); expect(bbox[2]).toBeLessThan(45.2);
+  expect(bbox[1]).toBeGreaterThan(7.5); expect(bbox[3]).toBeLessThan(7.9);
+  await page.getByRole('button', { name: 'Scopri Torino, tra arte e storia', exact: true }).click();
+  await expect(page.locator('.stop-row')).toHaveCount(2);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(2);
+});
+
+test('una città senza luoghi non crea un percorso vuoto dal questionario', async ({ app, page }) => {
+  app.authenticated = true; app.ai = true;
+  app.chatReplies = [{ message: 'Ecco la mappa di Torino.', placeIds: [], destination: { ...torino, places: [], itineraries: [] } }];
+  await app.goto(); await app.showGuide();
+  await page.getByLabel('Messaggio per Cicerone').fill('Torino');
+  await page.getByRole('button', { name: 'Invia messaggio' }).click();
+  await expect(page.locator('.destination')).toHaveText('Torino');
+  await page.getByRole('button', { name: 'Su misura', exact: true }).click();
+  await page.getByRole('button', { name: 'Un paio d’ore', exact: true }).click();
+  await page.locator('.questionnaire').getByRole('button', { name: 'Arte e cultura', exact: true }).click();
+  await page.getByRole('button', { name: 'Medio · €20–50', exact: true }).click();
+  await page.getByRole('button', { name: 'Passo normale', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Non ci sono ancora luoghi disponibili');
+  await expect(page.locator('.route-detail')).toHaveCount(0);
+});
+
 test('una risposta chat tardiva non sostituisce una città scelta nel frattempo', async ({ app, page }) => {
   app.authenticated = true; app.ai = true;
   await app.goto(); await app.showGuide();

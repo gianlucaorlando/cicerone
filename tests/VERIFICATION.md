@@ -4,12 +4,14 @@ La chat carica la città richiesta prima di scegliere le tappe. La nuova
 destinazione aggiorna mappa, catalogo, partenza, itinerario salvato e contesto
 dei messaggi successivi, mantenendo la conversazione. Le risposte tardive
 non sostituiscono una città scelta nel frattempo.
+La città risolta viene mantenuta anche se il servizio dei luoghi o la seconda
+risposta AI falliscono. «Riprova» recupera pin e itinerari nella nuova area.
 
 - TypeScript, ESLint mirato e build Next.js di produzione: superati.
-- Test unitari: **119 superati**, inclusi cambio città, ritorno a Roma,
+- Test unitari: **122 superati**, inclusi cambio città, ritorno a Roma,
   convalida delle nuove tappe, singolo conteggio d’uso e guasti del provider.
-- Browser: **75 casi superati** fra flussi, loader e destinazione in chat;
-  i 18 nuovi scenari coprono desktop, tablet e mobile.
+- Browser: **81 casi superati** fra flussi, loader e destinazione in chat;
+  i 24 nuovi scenari coprono desktop, tablet e mobile.
 - Test Render: **5 superati**.
 - Prova con OpenAI reale: **5 casi superati**, con geocodifica e luoghi
   simulati per isolare il riconoscimento di Torino, Parigi e Kyoto e le

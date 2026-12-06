@@ -1,6 +1,6 @@
 export type Place = { id: string; name: string; lat: number; lng: number; kind: 'culture'|'food'|'walk'; description: string; address: string; minutes: number; image?: string };
 export type Itinerary = { id: string; title: string; subtitle: string; category: 'culture'|'food'|'walk'; image: string; places: Place[]; duration: number; budget: string; city: string; date?: string; start?: [number, number] };
-export type CityContext = { city: string; center: [number, number]; places: Place[]; itineraries: Itinerary[] };
+export type CityContext = { city: string; center: [number, number]; places: Place[]; itineraries: Itinerary[]; available?: boolean };
 export const romeCenter: [number,number] = [41.8955,12.4823];
 export const places: Place[] = [
  {id:'colosseum',name:'Colosseo',lat:41.89021,lng:12.49223,kind:'culture',description:'Il simbolo di Roma e uno degli anfiteatri più celebri al mondo. Fermati sul lato di Piazza del Colosseo per ammirarne le arcate. La visita interna richiede un biglietto e più tempo.',address:'Piazza del Colosseo',minutes:35,image:'/images/colosseum.jpg'},
@@ -24,4 +24,10 @@ export const itineraries: Itinerary[] = [
 ];
 export function distance(a:[number,number],b:[number,number]) {const r=Math.PI/180;const s=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 6371*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 export function routeKm(route:Itinerary,origin?:[number,number]) {let total=0;let previous=origin??[route.places[0]?.lat??0,route.places[0]?.lng??0] as [number,number];for(const p of route.places){total+=distance(previous,[p.lat,p.lng]);previous=[p.lat,p.lng];}return total;}
+export function cityItineraries(city:string,all:Place[]):Itinerary[]{
+ const categories=['culture','food','walk'] as const;
+ const names={culture:`${city}, tra arte e storia`,food:`I sapori di ${city}`,walk:`${city}, senza fretta`};
+ const subtitles={culture:'Una passeggiata tra monumenti e luoghi da scoprire.',food:'Una selezione di locali e caffè nei dintorni.',walk:'Spazi verdi e angoli della città da esplorare.'};
+ return categories.flatMap(category=>{const stops=all.filter(p=>p.kind===category).slice(0,5);if(!stops.length)return [];return [{id:`${city}-${category}`,title:names[category],subtitle:subtitles[category],category,image:'',places:stops,duration:stops.reduce((n,p)=>n+p.minutes,0)+30,budget:'Da verificare',city}];});
+}
 export function personalize(routes:Itinerary[],prefs:{duration:number;interest:string;pace:string;budget:string},origin:[number,number]):Itinerary {const best=routes.find(r=>r.category===prefs.interest)??routes[0];let remaining=[...best.places];const ordered:Place[]=[];let prev=origin;while(remaining.length){remaining.sort((a,b)=>distance(prev,[a.lat,a.lng])-distance(prev,[b.lat,b.lng]));const next=remaining.shift()!;ordered.push(next);prev=[next.lat,next.lng];}const selected:Place[]=[];let spent=0;prev=origin;const speed=prefs.pace==='slow'?3:4.5;for(const stop of ordered){const increment=stop.minutes+distance(prev,[stop.lat,stop.lng])/speed*60*1.25;if(spent+increment>prefs.duration&&selected.length)break;selected.push(stop);spent+=increment;prev=[stop.lat,stop.lng];}return {...best,id:crypto.randomUUID(),title:`${best.city}, al tuo ritmo`,subtitle:`${selected.length} tappe ${prefs.pace==='slow'?'senza fretta':'da scoprire'} · percorso personalizzato`,places:selected,duration:Math.ceil(spent/5)*5,budget:prefs.budget==='low'?(best.category==='food'?'€10–20, stima':'Visite esterne gratuite'):best.budget,start:origin};}

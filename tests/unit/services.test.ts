@@ -59,6 +59,20 @@ describe('città e luoghi', () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toHaveProperty('error');
   });
+  it('restituisce la città risolta anche quando entrambi i fornitori dei luoghi falliscono', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(json({ features: [{ geometry: { coordinates: [135.77, 35.01] }, properties: { name: 'Kyoto' } }] })).mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    const response = await city(new Request('http://localhost/api/city?q=Kyoto'));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({ city: 'Kyoto', center: [35.01, 135.77], places: [], itineraries: [], available: false });
+  });
+  it('restituisce la città anche se la ricerca non trova punti di interesse', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json({ features: [{ geometry: { coordinates: [11.25, 43.77] }, properties: { name: 'Firenze' } }] })).mockResolvedValueOnce(json({ elements: [] })));
+    const response = await city(new Request('http://localhost/api/city?q=Firenze'));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ city: 'Firenze', center: [43.77, 11.25], places: [], itineraries: [] });
+  });
 });
 
 describe('percorso pedonale', () => {
@@ -190,16 +204,28 @@ describe('assistente AI con provider simulato', () => {
     expect(await response.json()).toEqual({ error: 'Non ho trovato questa città. Prova un altro nome.' });
     expect(fetch).toHaveBeenCalledTimes(2);
   });
-  it('non restituisce un cambio parziale se la seconda risposta AI fallisce', async () => {
+  it('mantiene la destinazione risolta se la seconda risposta AI fallisce', async () => {
     authenticated();
     const fetch = vi.fn()
       .mockResolvedValueOnce(guideReply({ message: 'Torniamo a Roma.', placeIds: [], destination: 'Roma' }))
       .mockResolvedValueOnce(json({ output: [] }));
     vi.stubGlobal('fetch', fetch);
     const response = await chat(request('/api/chat', { ...chatInput, city: 'Torino' }));
-    expect(response.status).toBe(503);
-    expect(await response.json()).not.toHaveProperty('destination');
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ destination: { city: 'Roma', center: romeCenter }, placeIds: [], message: expect.stringContaining('Non riesco a creare il percorso') });
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('sposta la destinazione senza inventare tappe quando il fornitore dei luoghi è guasto', async () => {
+    authenticated();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(guideReply({ message: 'Andiamo a Kyoto.', placeIds: [], destination: 'Kyoto' }))
+      .mockResolvedValueOnce(json({ features: [{ geometry: { coordinates: [135.77, 35.01] }, properties: { name: 'Kyoto' } }] }))
+      .mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    const response = await chat(request('/api/chat', chatInput));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ destination: { city: 'Kyoto', center: [35.01, 135.77], available: false, places: [], itineraries: [] }, placeIds: [], message: expect.stringContaining('Riprova') });
+    expect(fetch.mock.calls.filter(call => call[0] === 'https://api.openai.com/v1/responses')).toHaveLength(1);
   });
   it('limita il cambio a una sola destinazione e scarta le tappe della città precedente', async () => {
     authenticated();
