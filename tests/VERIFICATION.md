@@ -1,3 +1,20 @@
+# Predisposizione Apple e Meta — 6 dicembre 2026
+
+L’informativa descrive anche i dati richiesti da Apple, Facebook e Instagram.
+La pagina pubblica `/eliminazione-dati`, collegata dall’informativa, spiega
+come richiedere al titolare la cancellazione dei dati. È utilizzabile come
+**Data Deletion Instructions URL** nella console Meta, non come callback POST.
+
+- TypeScript e build di produzione: superati.
+- Test Render: **5 superati**, inclusi navigazione, contatto email,
+  accessibilità e assenza di overflow della pagina di cancellazione.
+- Screenshot mobile della pagina: controllato visivamente.
+
+Le console Meta e Apple richiedono l’accesso personale dell’amministratore;
+non è ancora possibile verificare applicazioni, abbonamento Developer e
+credenziali dei tre provider. Le relative variabili non sono state aggiunte
+su Render e i pulsanti restano disabilitati. Il login Google resta configurato.
+
 # Pubblicazione Google e informative — 6 dicembre 2026
 
 Le pagine pubbliche `/privacy` e `/termini` descrivono i dati realmente usati,

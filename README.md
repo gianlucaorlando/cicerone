@@ -65,8 +65,12 @@ Nelle console dei provider registrare **esattamente** questi URL di ritorno:
   registrare il callback. Viene richiesto solo `public_profile`, senza email,
   pagine o pubblicazione di contenuti. Per utenti esterni occorre completare
   i requisiti della console e abilitare la modalità Live; Meta richiede anche
-  un’informativa privacy e istruzioni o callback per l’eliminazione dei dati,
-  da predisporre prima del lancio del provider.
+  un’informativa privacy e istruzioni o callback per l’eliminazione dei dati.
+  Usare `https://cicerone-i6g0.onrender.com/privacy` come informativa e
+  `https://cicerone-i6g0.onrender.com/eliminazione-dati` come **Data Deletion
+  Instructions URL**. Quest’ultima pagina descrive una richiesta gestita dal
+  titolare tramite email: non è un callback automatico e non va inserita nel
+  campo destinato ai callback POST.
   [Flusso ufficiale](https://developers.facebook.com/documentation/facebook-login/guides/advanced/manual-flow).
 - **Instagram:** usare il prodotto Instagram API con Instagram Login, con
   i suoi **Instagram App ID e Instagram App Secret**. Non confonderli con
