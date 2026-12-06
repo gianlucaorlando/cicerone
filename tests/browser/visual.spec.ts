@@ -11,6 +11,7 @@ test('screenshot · zoom aperto, risultati geografici e lista', async ({ app, pa
   await expect(page.locator('.map-label')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.map-results .suggestion-count')).toHaveText('15 risultati');
   await app.showGuide();
+  await expect(page.locator('.map-results .suggestion-count')).toHaveText(app.isMobile ? '3 risultati' : '15 risultati');
   await page.locator('.map-results').evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await expect(page.getByRole('heading', { name: 'Luoghi sulla mappa', exact: true })).toBeVisible();
   await app.snapshot('07-risultati-mappa.png');

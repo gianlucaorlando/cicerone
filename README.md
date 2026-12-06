@@ -92,7 +92,9 @@ la mappa con il pulsante − rimangono visibili tutti i luoghi già trovati
 nell’area e si aggiungono quelli scoperti nella zona più ampia. Nessun punto
 viene nascosto in base al livello di zoom. Avvicinandosi vengono mostrati
 soltanto i luoghi che restano nell’inquadratura; pin, conteggio e lista usano
-sempre la stessa selezione. Dopo 400 ms
+sempre la stessa selezione. I punti coperti dal pannello laterale o dalla
+scheda sul telefono sono esclusi dall’elenco; aprire e chiudere il pannello
+aggiorna subito i risultati senza spostare la mappa. Dopo 400 ms
 senza nuovi movimenti, `/api/places?bbox=sud,ovest,nord,est` cerca altri luoghi
 su OpenStreetMap tramite l’istanza Overpass di [Private.coffee](https://overpass.private.coffee/).
 In caso di guasto viene interrogata anche l’istanza europea di

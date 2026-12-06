@@ -161,7 +161,7 @@ test('Scenario 4 · pianificare Firenze, correggere una ricerca e riprendere il 
     await page.getByRole('textbox', { name: 'Città', exact: true }).fill('Firenze');
     await page.getByRole('button', { name: 'Cerca', exact: true }).click();
     await expect(page.locator('.intro h1')).toContainText('Firenze');
-    await expect(page.locator('.custom-map-pin')).toHaveCount(3);
+    await expect(page.locator('.custom-map-pin')).toHaveCount(app.isMobile ? 0 : 3);
     await evidence(app, info, '01 · Firenze trovata dopo la correzione');
   });
   let count = 0;

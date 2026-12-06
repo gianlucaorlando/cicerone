@@ -21,6 +21,14 @@ describe('risultati nell’area della mappa', () => {
     expect(mapPlaces(places, bounds, 'food').map(p => p.id)).toEqual(['campo', 'roscioli']);
     expect(places).toEqual(original);
   });
+  it('esclude dalla lista soltanto i punti coperti dal pannello, mantenendo il catalogo', () => {
+    const original = structuredClone(places);
+    const coveredAreas = [{ south: 41.898, west: 12.476, north: 41.899, east: 12.478 }];
+    expect(mapPlaces(places, { ...bounds, coveredAreas }).map(place => place.id)).not.toContain('pantheon');
+    expect(mapPlaces(places, { ...bounds, coveredAreas }).map(place => place.id)).toContain('navona');
+    expect(mapPlaces(places, { ...bounds, coveredAreas: [] }).map(place => place.id)).toContain('pantheon');
+    expect(places).toEqual(original);
+  });
   it('gestisce una zona vuota e una vista attraverso l’antimeridiano', () => {
     expect(mapPlaces(places, { ...bounds, south: 0, north: 1 })).toEqual([]);
     const dateline = { ...bounds, south: -10, north: 10, west: 170, east: -170 };

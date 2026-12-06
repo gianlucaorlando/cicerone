@@ -23,7 +23,7 @@ export default function Cicerone(){
  const availablePlaces=useMemo(()=>mergePlaces(cityPlaces,discoveredPlaces),[cityPlaces,discoveredPlaces]);
  const shownPlaces=useMemo(()=>mapPlaces(availablePlaces,viewport,filter),[availablePlaces,viewport,filter]);
  const onViewportChange=useCallback((bounds:MapBounds,userInteraction:boolean)=>{
-  setViewport(previous=>previous&&(['south','west','north','east','zoom'] as const).every(key=>Math.abs(previous[key]-bounds[key])<1e-7)?previous:bounds);
+  setViewport(previous=>previous&&(['south','west','north','east','zoom'] as const).every(key=>Math.abs(previous[key]-bounds[key])<1e-7)&&JSON.stringify(previous.coveredAreas)===JSON.stringify(bounds.coveredAreas)?previous:bounds);
   if(userInteraction&&!selected)setAreaQuery(bounds);
  },[selected]);
  useEffect(()=>{

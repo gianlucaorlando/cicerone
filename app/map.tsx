@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Crosshair, Layers, MapPin, Minus, Plus } from 'lucide-react';
 import type { Place, Itinerary } from './data';
 import type { MapBounds } from './map-results';
@@ -30,6 +30,7 @@ type Props = {
 export default function CityMap({ center, origin, places, route, onPlace, onLocate, panelOpen, onViewportChange, searching }: Props) {
   const element = useRef<HTMLDivElement>(null), map = useRef<any>(null), markers = useRef<any>(null), lines = useRef<any>(null);
   const placeCallback = useRef(onPlace), viewportCallback = useRef(onViewportChange), manualMovement = useRef(false);
+  const publishViewport = useRef<(() => void) | null>(null);
   placeCallback.current = onPlace; viewportCallback.current = onViewportChange;
   const [ready, setReady] = useState(false), [error, setError] = useState(false), [routed, setRouted] = useState(false);
 
@@ -45,9 +46,22 @@ export default function CityMap({ center, origin, places, route, onPlace, onLoca
         const bounds = instance.getBounds();
         const wrap = (longitude: number) => ((longitude + 180) % 360 + 360) % 360 - 180;
         const wholeWorld = bounds.getEast() - bounds.getWest() >= 360;
-        viewportCallback.current({ south: Math.max(-85, bounds.getSouth()), west: wholeWorld ? -180 : wrap(bounds.getWest()), north: Math.min(85, bounds.getNorth()), east: wholeWorld ? 180 : wrap(bounds.getEast()), zoom: instance.getZoom() }, manualMovement.current);
+        const canvas = element.current!.getBoundingClientRect();
+        const guide = element.current!.closest('.workspace')?.querySelector('.explore-pane')?.getBoundingClientRect();
+        const coveredAreas: NonNullable<MapBounds['coveredAreas']> = [];
+        if (guide && guide.width && guide.height) {
+          const left = Math.max(canvas.left, guide.left), right = Math.min(canvas.right, guide.right);
+          const top = Math.max(canvas.top, guide.top), bottom = Math.min(canvas.bottom, guide.bottom);
+          if (left < right && top < bottom) {
+            const northwest = instance.containerPointToLatLng([left - canvas.left, top - canvas.top]);
+            const southeast = instance.containerPointToLatLng([right - canvas.left, bottom - canvas.top]);
+            coveredAreas.push({ south: southeast.lat, west: wrap(northwest.lng), north: northwest.lat, east: wrap(southeast.lng) });
+          }
+        }
+        viewportCallback.current({ south: Math.max(-85, bounds.getSouth()), west: wholeWorld ? -180 : wrap(bounds.getWest()), north: Math.min(85, bounds.getNorth()), east: wholeWorld ? 180 : wrap(bounds.getEast()), zoom: instance.getZoom(), coveredAreas }, manualMovement.current);
         manualMovement.current = false;
       };
+      publishViewport.current = publish;
       const markMovement = () => { manualMovement.current = true; };
       const keyboard = (event: KeyboardEvent) => { if (['+', '-', '=', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) markMovement(); };
       const touch = (event: TouchEvent) => { if (event.touches.length > 1) markMovement(); };
@@ -57,15 +71,20 @@ export default function CityMap({ center, origin, places, route, onPlace, onLoca
       canvas.addEventListener('dblclick', markMovement, true);
       canvas.addEventListener('keydown', keyboard, true);
       canvas.addEventListener('touchstart', touch, { passive: true });
-      const resize = new ResizeObserver(() => instance.invalidateSize()); resize.observe(canvas);
+      const resize = new ResizeObserver(() => { instance.invalidateSize(); publish(); }); resize.observe(canvas);
+      const guide = canvas.closest('.workspace')?.querySelector('.explore-pane');
+      if (guide) resize.observe(guide);
       instance._cleanup = () => {
         resize.disconnect(); canvas.removeEventListener('wheel', markMovement, true); canvas.removeEventListener('dblclick', markMovement, true);
         canvas.removeEventListener('keydown', keyboard, true); canvas.removeEventListener('touchstart', touch);
       };
       setReady(true); publish();
     }).catch(() => setError(true));
-    return () => { live = false; if (map.current) { map.current._cleanup?.(); map.current.remove(); map.current = null; } };
+    return () => { live = false; publishViewport.current = null; if (map.current) { map.current._cleanup?.(); map.current.remove(); map.current = null; } };
   }, []);
+
+  // The guide changes what can be seen, without changing the map's camera.
+  useLayoutEffect(() => { if (ready) publishViewport.current?.(); }, [panelOpen, ready]);
 
   // Changing the guide visibility must preserve the area and zoom chosen by the user.
   useEffect(() => {

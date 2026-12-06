@@ -165,7 +165,7 @@ test('ricerca un’altra città e mantiene il catalogo in caso di errore', async
   await page.getByRole('textbox', { name: 'Città', exact: true }).fill('Firenze');
   await page.getByRole('button', { name: 'Cerca', exact: true }).click();
   await expect(page.locator('.intro h1')).toContainText('Firenze');
-  await expect(page.locator('.custom-map-pin')).toHaveCount(3);
+  await expect(page.locator('.custom-map-pin')).toHaveCount(app.isMobile ? 0 : 3);
   app.failCity = true;
   await page.getByRole('button', { name: 'Firenze', exact: true }).click();
   await page.getByRole('textbox', { name: 'Città', exact: true }).fill('Inesistente');

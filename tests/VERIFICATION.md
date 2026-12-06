@@ -1,3 +1,19 @@
+# Lista dei punti visibili — 6 dicembre 2026
+
+La lista e il conteggio escludono sia i punti fuori inquadratura sia quelli
+coperti dalla guida laterale o dalla scheda mobile. La visibilità viene
+aggiornata anche aprendo o chiudendo il pannello, senza spostare la mappa.
+Le tappe di un itinerario selezionato rimangono nel percorso.
+
+- TypeScript e build di produzione: superati.
+- Test unitari: 96 superati.
+- Browser, flussi completi, accessibilità e confronti grafici: 117 superati.
+- Test Render di accesso, sessioni e persistenza: 3 superati.
+
+Totale della verifica mirata: **216 casi superati**. La vista mobile allargata
+mostra soltanto i tre luoghi scoperti nella porzione di mappa sopra la scheda;
+il riferimento grafico è stato aggiornato e controllato visivamente.
+
 # Verifica dell’unzoom — 5 dicembre 2026
 
 Allargando la mappa restano visibili tutti i punti già trovati nell’area e si

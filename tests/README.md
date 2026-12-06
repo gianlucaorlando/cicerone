@@ -61,11 +61,13 @@ Per una dimensione specifica usare `--project=mobile`, `tablet` o `desktop`.
 - **Grafica:** ingresso, questionario, percorso, dettaglio tappa, profilo e
   percorsi salvati, più la lista dei risultati dopo l’allargamento della mappa,
   ciascuno a **1366×900**, **820×1180** e **390×844**.
-- **Risultati sulla mappa:** otto casi per dimensione verificano riduzione e
+- **Risultati sulla mappa:** dieci casi per dimensione verificano riduzione e
   aumento dei risultati, nuovi luoghi nella vista allargata, doppio clic,
   tastiera, rotella, trascinamento fuori zona, filtri, apertura dei dettagli,
   riprova dopo un guasto, conservazione dei luoghi noti, risposta vecchia
-  scartata e itinerario selezionato integro durante lo zoom. Il pulsante − è
+  scartata e itinerario selezionato integro durante lo zoom. Due casi verificano
+  inoltre che la lista escluda i punti coperti dal pannello e quelli usciti
+  dall’inquadratura, anche aprendo e chiudendo la guida. Il pulsante − è
   verificato anche con animazioni attive: da 12 a 15 luoghi dopo la ricerca,
   senza perdere i pin iniziali nei successivi allargamenti. Tornando con +
   rimangono soltanto i punti nell’area visibile, con lista e conteggio sincronizzati.

@@ -1,8 +1,9 @@
 import { distance, type Place } from './data';
 
-export type MapBounds = { south: number; west: number; north: number; east: number; zoom: number };
+type GeographicBounds = { south: number; west: number; north: number; east: number };
+export type MapBounds = GeographicBounds & { zoom: number; coveredAreas?: GeographicBounds[] };
 
-export function inMapBounds(place: Pick<Place, 'lat' | 'lng'>, bounds: MapBounds | null) {
+export function inMapBounds(place: Pick<Place, 'lat' | 'lng'>, bounds: GeographicBounds | null) {
   if (!bounds) return true;
   const longitude = place.lng >= -180 && place.lng <= 180 ? place.lng : ((place.lng + 180) % 360 + 360) % 360 - 180;
   const epsilon = 1e-9;
@@ -13,7 +14,8 @@ export function inMapBounds(place: Pick<Place, 'lat' | 'lng'>, bounds: MapBounds
 }
 
 export function mapPlaces(places: Place[], bounds: MapBounds | null, kind = 'all') {
-  return places.filter(place => (kind === 'all' || place.kind === kind) && inMapBounds(place, bounds));
+  return places.filter(place => (kind === 'all' || place.kind === kind) && inMapBounds(place, bounds)
+    && !bounds?.coveredAreas?.some(area => inMapBounds(place, area)));
 }
 
 export function mergePlaces(curated: Place[], discovered: Place[]) {
